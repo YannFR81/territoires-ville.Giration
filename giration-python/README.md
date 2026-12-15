@@ -81,6 +81,12 @@ giration valider                            contrôles de précision du moteur
 
 Depuis les sources : `pip install -r requirements.txt`, puis `python -m giration …`.
 
+## Serveur MCP (pilotage par un agent)
+
+`pip install -e ".[mcp]"`, puis `python -m giration.serveur_mcp` : Claude ou Antigravity peuvent alors lister les
+véhicules, calculer une épure, lire le plan DXF d’un projet et contrôler un trajet contre ses bordures. Déclaration,
+outils et structure commune aux portages des logiciels du CEREMA : [docs/mcp.md](docs/mcp.md).
+
 ## Précision
 
 `giration valider` (et `pytest`) vérifient :

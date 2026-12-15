@@ -2,6 +2,11 @@
 
 ## 1.4.0 — décembre 2026 (branche import-plan-dxf, en relecture)
 
+**Serveur MCP** (branche serveur-mcp) : `python -m giration.serveur_mcp` permet à un agent (Claude, Antigravity)
+de piloter le moteur : véhicules, épure d’un tracé, épures d’un DXF et exports, plan DXF du projet, contrôle d’un
+trajet contre ses bordures, validation du moteur. Structure commune à tous les portages des logiciels du CEREMA
+(socle identique dans chaque dépôt) : voir docs/mcp.md.
+
 Lot 3 : **le plan du projet sous l’épure**. Giration 3.3 (CERTU) importait le plan DXF en fond ; le portage ne
 travaillait que sur la photo aérienne, inutilisable pour un carrefour qui n’existe pas encore.
 

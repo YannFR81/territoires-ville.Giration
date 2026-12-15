@@ -9,9 +9,11 @@ dependencies = ["numpy>=1.26", "shapely>=2.0", "ezdxf>=1.1"]
 
 [project.optional-dependencies]
 apercu = ["matplotlib"]
+mcp = ["mcp>=2,<3"]
 
 [project.scripts]
 giration = "giration.cli:main"
+giration-mcp = "giration.serveur_mcp.serveur:main"
 
 [tool.setuptools.package-data]
 giration = ["ressources/*.json"]
