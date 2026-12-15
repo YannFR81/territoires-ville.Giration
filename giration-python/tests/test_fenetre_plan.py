@@ -1,6 +1,7 @@
 """Plan DXF du projet dans la fenêtre, hors écran et hors ligne : import (dialogue des calques), fond dessiné, bordures
 contrôlées, projet enregistré puis rouvert, annulation, réimport sans doublon, plan déplacé, retrait."""
 import json
+import math
 import os
 import shutil
 import time
@@ -69,6 +70,23 @@ def _importer(f, chemin, monkeypatch, retoucher=None):
         return QDialog.Accepted
     monkeypatch.setattr(outils_plan.DialoguePlan, "exec", exec_)
     return f.importer_plan_dxf(str(chemin))
+
+
+def test_plan_dessine_sous_la_vue_apres_une_vue_lointaine(fenetre, tmp_path, monkeypatch):
+    """Essai de YannFR81 (Garrevaques) : la vue était ailleurs avant l'import ; le repère d'affichage, calé sur
+    l'ancienne vue, dessinait le plan à des kilomètres du carrefour. Il doit suivre le plan."""
+    f = fenetre
+    f.carte.centrer(48.8566, 2.3522, 16)                     # Paris, à 550 km du plan
+    f._repere()                                              # repère calé sur Paris
+    assert _importer(f, _plan(tmp_path / "carrefour_cc44.dxf"), monkeypatch)
+    f._redessiner()
+    its = f.carte.calques.get("plan_dxf", [])
+    r = its[0].sceneBoundingRect()
+    for it in its[1:]:
+        r = r.united(it.sceneBoundingRect())
+    attendu = f._repere(*f.plan.centre).point(*f.plan.centre)
+    ecart = math.hypot(r.center().x() - attendu.x(), r.center().y() - attendu.y())
+    assert ecart < 0.5, f"plan dessiné à {ecart:.0f} unités de scène de sa place"
 
 
 def test_parcours_plan_dxf(fenetre, tmp_path, monkeypatch):
