@@ -601,6 +601,7 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         self._menu_plan(self.menu_dxf)
         m = self.menuBar().addMenu("&?")
         m.addAction("Mode d'emploi").triggered.connect(self.aide)
+        m.addAction("Connecter une IA (MCP)…").triggered.connect(self.connecter_ia)
         m.addAction("À propos").triggered.connect(self.a_propos)
 
     # ================================================================== état et historique
@@ -2547,6 +2548,11 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
             "Ctrl+Z annule à tout moment ; l'historique permet de revenir à n'importe quelle étape ; une variante "
             "garde un essai pour le comparer à un autre. Fichier > Ouvrir un site Girabase donne l'îlot et la bande "
             "franchissable exacts d'un giratoire."))
+
+    def connecter_ia(self) -> None:
+        """? > Connecter une IA (MCP) : texte de connexion du serveur MCP à copier dans l'IA de son choix."""
+        from .connexion_ia import dialogue
+        dialogue(self)
 
     def a_propos(self) -> None:
         QMessageBox.about(self, "À propos", f"<b>Giration {__version__}</b><br>{DEVISE}<br><br>Épures de giration "
