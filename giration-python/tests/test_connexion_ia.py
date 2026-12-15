@@ -167,7 +167,7 @@ def test_dossier_saisi_dans_la_case(qt, tmp_path, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QGuiApplication
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QDialog, QWidget
+    from PySide6.QtWidgets import QDialog, QFileDialog, QWidget
     livre = _livre(tmp_path)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(livre / "Giration.exe"))
@@ -175,6 +175,8 @@ def test_dossier_saisi_dans_la_case(qt, tmp_path, monkeypatch):
     parent = QWidget()
     parent.reglages = _Reglages()
     saisi = tmp_path / "Mes outils"
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory",
+                        lambda *a, **k: pytest.fail("Entrée dans la case a ouvert le sélecteur"))
 
     def exec1(dlg):
         dlg.champ.setText(str(saisi) + "\\")
