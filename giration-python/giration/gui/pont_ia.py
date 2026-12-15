@@ -103,6 +103,7 @@ class Pilote:
             "variantes": [{"nom": v.nom, "vehicule": v.vehicule_id, "points": len(v.points),
                            "active": i == p.active} for i, v in enumerate(p.variantes)],
             "vehicule": {"id": veh.id, "nom": veh.nom, "rayon_trace_min_m": veh.rayon_P_min()},
+            "routes_bd_topo": {"troncons": len(f.chaussee.axes), "ignorees": bool(p.ignorer_chaussee)},
             "conduite": var.conduite,
             "trace": {"systeme": p.systeme, "points": [list(map(float, q)) for q in var.points],
                       "rayons": list(var.rayons)},

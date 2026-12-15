@@ -1641,7 +1641,11 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
             self.troncons = lire_routes(donnees)
             self._cle_chaussee = None
             self._reconstruire_chaussee()
-            self.statusBar().showMessage(f"{len(self.chaussee.axes)} tronçons de route chargés (BD TOPO de l'IGN).", 5000)
+            msg = f"{len(self.chaussee.axes)} tronçons de route chargés (BD TOPO de l'IGN)."
+            if self.projet.ignorer_chaussee:            # sinon « Recharger les routes » semble ne rien faire
+                msg += (" Chaussée ignorée pour ce projet : ni affichée ni contrôlée (Options > Ne pas tenir compte "
+                        "de la chaussée BD TOPO).")
+            self.statusBar().showMessage(msg, 12000 if self.projet.ignorer_chaussee else 5000)
             if self.resultat is not None and not self.resultat.rapide:
                 self.controle = controler(self.routes, self.resultat.enveloppes.roues, self._anneau())
                 self._maj_resultats()

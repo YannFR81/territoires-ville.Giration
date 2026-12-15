@@ -181,3 +181,19 @@ def test_outils_declares():
     from giration.serveur_mcp.outils import OUTILS
     noms = {f.__name__ for f in OUTILS}
     assert {"fenetre_etat", "fenetre_importer_plan_dxf", "fenetre_tracer", "fenetre_capture"} <= noms
+
+
+def test_routes_ignorees_signalees(fenetre):
+    """Recharger les routes avec la chaussée BD TOPO ignorée (carrefour en projet) : le chargement est annoncé avec la
+    raison pour laquelle rien ne s'affiche ; fenetre_etat dit combien de tronçons sont chargés (retour de YannFR81)."""
+    from pathlib import Path
+    donnees = json.loads((Path(__file__).resolve().parents[1] / "giration" / "carto" / "donnees"
+                          / "bdtopo_lombers_d71_d41.json").read_text(encoding="utf-8"))
+    f = fenetre
+    f.client.obtenir_json = lambda url, rappel, essai=1: (rappel(donnees, None) if "troncon" in url
+                                                          else rappel({"type": "FeatureCollection", "features": []}, None))
+    f.projet.ignorer_chaussee = True
+    f.charger_routes(forcer=True, centre=(43.816125913246864, 2.1697864490453114))
+    assert "Chaussée ignorée" in f.statusBar().currentMessage()
+    e = _ia(outils_fenetre.fenetre_etat)
+    assert e["routes_bd_topo"]["troncons"] > 0 and e["routes_bd_topo"]["ignorees"] is True
