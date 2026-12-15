@@ -59,12 +59,19 @@ class Pilote:
         f = self.f
         if f.carte.mode != "modifier":
             f.choisir_mode("modifier")
+        avant = (len(f.historique.libelles()), f.historique.index)
         f._par_ia = True
         try:
             yield
         finally:
             f._par_ia = False
-        f.statusBar().showMessage(f"Action de l’IA : {f.historique.libelles()[-1]}", 8000)
+        if (len(f.historique.libelles()), f.historique.index) != avant:      # rien de changé : rien à annoncer
+            f.statusBar().showMessage(f"Action de l’IA : {self._derniere()}", 8000)
+
+    def _derniere(self) -> str:
+        """Libellé de l'étape courante (les étapes annulées, gardées pour Ctrl+Y, sont au-dessus)."""
+        h = self.f.historique
+        return h.libelles()[h.index]
 
     def etat(self) -> dict:
         f = self.f
@@ -104,7 +111,8 @@ class Pilote:
             "verdict_fenetre": _texte(f.verdict.text()),
             "conflits": [c.message() for c in (f.conflits or [])],
             "resultat": resultat,
-            "historique": f.historique.libelles()[-1],
+            "historique": self._derniere(),
+            "peut_retablir": f.historique.peut_retablir,
         }
 
     def importer_plan_dxf(self, chemin: str, systeme: str = "", controles: Optional[dict] = None,
@@ -233,7 +241,8 @@ class Pilote:
         if noms.index(nom) != f.projet.active:
             with self._action():
                 f.projet.active = noms.index(nom)
-                f._changer(f"Variante {nom} active")
+                f.selection = None
+                f._changer(f"Variante {nom} activée")             # comme un clic dans la liste des variantes
         return self.etat()
 
     def annuler(self) -> dict:

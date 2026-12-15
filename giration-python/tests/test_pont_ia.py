@@ -113,6 +113,9 @@ def test_plan_vehicule_trace_annulation(fenetre, tmp_path):
 
     e = _ia(outils_fenetre.fenetre_annuler)
     assert f.variante.points == [] and e["trace"]["points"] == []
+    assert e["historique"] == "IA : Véhicule : Camion semi-remorque (CERTU)" and e["peut_retablir"]  # retour d'Antigravity
+    e = _ia(outils_fenetre.fenetre_retablir)
+    assert e["historique"] == "IA : Tracé de 2 points" and not e["peut_retablir"]
 
 
 def test_capture_et_variantes(fenetre, tmp_path):
