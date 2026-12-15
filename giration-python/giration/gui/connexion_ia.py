@@ -268,7 +268,7 @@ def dialogue(parent) -> None:
         QGuiApplication.clipboard().setText(zone.toPlainText())
         copier.setText("Copié ✓")
 
-    for b in (choisir, maj, copier):                   # Entrée dans la case ne déclenche aucun bouton
+    for b in dlg.findChildren(QPushButton):            # Entrée dans la case ne déclenche aucun bouton (ni Fermer)
         b.setAutoDefault(False)
         b.setDefault(False)
     choisir.clicked.connect(_choisir)

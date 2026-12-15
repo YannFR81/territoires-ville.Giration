@@ -177,8 +177,11 @@ def test_dossier_saisi_dans_la_case(qt, tmp_path, monkeypatch):
     saisi = tmp_path / "Mes outils"
     monkeypatch.setattr(QFileDialog, "getExistingDirectory",
                         lambda *a, **k: pytest.fail("Entrée dans la case a ouvert le sélecteur"))
+    monkeypatch.setattr(QDialog, "done", lambda self, r: pytest.fail("Entrée dans la case a fermé la fenêtre"))
 
     def exec1(dlg):
+        dlg.show()                                                      # bouton par défaut actif seulement affiché
+        dlg.champ.setFocus()
         dlg.champ.setText(str(saisi) + "\\")
         QTest.keyClick(dlg.champ, Qt.Key_Return)
         assert dlg.champ.text() == str(saisi)
