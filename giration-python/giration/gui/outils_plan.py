@@ -95,6 +95,7 @@ class DialoguePlan(QDialog):
         self.ck_ignorer.setChecked(ignorer)
         lay.addWidget(self.ck_ignorer)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Cancel).setText("Annuler")
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         lay.addWidget(bb)
@@ -111,7 +112,7 @@ class OutilsPlanDXF:
         """À appeler au début de ``FenetreGiration.__init__``."""
         self.plan = None                                  # plan_dxf.PlanDXF chargé (géométrie), ou None
         self._cle_plan = None                             # dessin en cache : (plan, repère, masques, visible)
-        self._plan_echec: Optional[str] = None            # chemin du plan introuvable (message donné une fois)
+        self._plan_echec: Optional[tuple] = None          # (chemin, système) du plan illisible (message donné une fois)
 
     def _menu_plan(self, m) -> None:
         """Entrées du menu Fichier."""
@@ -233,15 +234,16 @@ class OutilsPlanDXF:
         if pd is None:
             self.plan = None
             return
-        if self.plan is not None and str(Path(self.plan.chemin).resolve()) == pd.get("chemin"):
+        if self.plan is not None and str(Path(self.plan.chemin).resolve()) == pd.get("chemin") \
+                and self.plan.systeme == pd.get("systeme"):
             return
-        if self._plan_echec == pd.get("chemin"):
+        if self._plan_echec == (pd.get("chemin"), pd.get("systeme")):
             return
         try:
             self.plan = self._lire_plan(pd["chemin"], pd.get("systeme"))
         except (OSError, ValueError, KeyError) as exc:
             self.plan = None
-            self._plan_echec = pd.get("chemin")
+            self._plan_echec = (pd.get("chemin"), pd.get("systeme"))
             nb = sum(1 for c in self.projet.contraintes if c.get("source") == SOURCE)
             self.bandeau.afficher(f"<b>Plan DXF introuvable ou illisible</b> ({html.escape(str(pd.get('chemin')))}) : {html.escape(str(exc))}<br>Les {nb} "
                                   "bordure(s) issues du plan restent contrôlées ; réimportez le plan (Fichier > Importer "

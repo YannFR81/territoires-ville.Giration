@@ -11,11 +11,13 @@ travaillait que sur la photo aérienne, inutilisable pour un carrefour qui n'exi
 - **Calage** : plan en Lambert-93 ou dans une zone CC (CC44 dans le Tarn), détectée d'après les coordonnées ou
   indiquée par l'utilisateur ; conversion dans le plan de calcul (Lambert-93) par la similitude locale de la
   projection si l'écart reste sous le millimètre sur l'emprise, sinon point par point. Les objets loin du projet
-  (cartouche dessiné à l'origine) sont écartés. Un plan en pieds, pouces, millimètres… est refusé.
+  (cartouche dessiné à l'origine, trait tiré jusqu'à l'origine) sont écartés. Un plan en pieds, pouces, millimètres… est refusé.
 - **Calques** : on choisit lesquels s'affichent et lesquels sont contrôlés comme **bordure basse**, **bordure haute
-  ou mur** ou **bordure franchissable** ; Giration le propose d'après le nom (BORDURE, ILOT, TROTTOIR ; MUR, BATI,
-  POTEAU, GLISSIERE ; FRANCHISSABLE, BATEAU — y compris les calques GIR_ des DXF exportés par Giration). Les segments
-  bout à bout sont recollés ; un contour refermé devient un îlot. Le contrôle est celui des bordures relevées sur la
+  ou mur** ou **bordure franchissable** ; Giration le propose d'après le nom (BORDURE, BORD_T2, ILOT, TROTTOIR, TPC ;
+  MUR, MURET, BATI, POTEAU, BORNE, GLISSIERE, GBA ; FRANCHISSABLE, BATEAU, BORD_A2 — y compris les calques GIR_ des
+  DXF exportés par Giration) ; les calques de marquage, hachures, textes, cotes ou à démolir restent un fond. Les
+  segments bout à bout sont recollés ; un contour refermé devient un îlot ; derrière un petit morceau de bordure, la
+  zone interdite ne va pas plus loin que sa longueur. Le contrôle est celui des bordures relevées sur la
   photo (conflits sur la carte, verdict, note).
 - **Carrefour en projet** : l'import propose de ne pas tenir compte de la chaussée BD TOPO (pas de calage sur ses
   voies ni d'alerte « roues hors chaussée »).

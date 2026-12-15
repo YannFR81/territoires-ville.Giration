@@ -98,9 +98,65 @@ def test_unites_et_plan_non_georeference(tmp_path):
     ("BORDURE_FRANCHISSABLE", "franchissable"), ("MUR", "obstacle"), ("GIR_OBSTACLES", "obstacle"),
     ("BATI", "obstacle"), ("POTEAU", "obstacle"), ("GLISSIERE", "obstacle"),
     ("AXE", None), ("BORD_CHAUSSEE_EXISTANT", None), ("TEXTES", None), ("0", None), ("CHAUSSEE_NEUVE", None),
+    # habillage ou démolition : fond, même si le nom cite une bordure (relecture Antigravity, plan de Garrevaques)
+    ("BORDURE_I1_ET_MARQUAGES", None), ("TROTTOIR_HACHURES", None), ("BORDURE_TEXTE", None), ("COTES", None),
+    ("MUR_A_DEMOLIR", None), ("BORDURE_DEPOSE", None),
+    # mots entiers : pas de faux positifs
+    ("BORNAGE", None), ("MATERIAUX", None), ("COMPILE", None), ("MURIER", None), ("BATIMENT", "obstacle"),
+    ("MUR_EXISTANT", "obstacle"), ("MURET", "obstacle"), ("BORNE_INCENDIE", "obstacle"), ("GBA", "obstacle"),
+    ("PILE_PONT", "obstacle"), ("MAT_ECLAIRAGE", "obstacle"),
+    # bordures normalisées : A1, A2 franchissables ; T, I, P, CS non
+    ("BORD_A2", "franchissable"), ("BORD-T2", "bordure"), ("BORD_CS1", "bordure"), ("TPC", "bordure"),
+    ("TERRE-PLEIN", "bordure"),
 ])
 def test_proposer_type(nom, attendu):
     assert proposer_type(nom) == attendu
+
+
+def test_objet_tire_jusqu_a_l_origine_ecarte(tmp_path):
+    """Un trait qui part du projet et finit à l'origine (cartouche) est écarté : il fausserait l'emprise."""
+    doc = ezdxf.new("R2010")
+    doc.header["$INSUNITS"] = 6
+    msp = doc.modelspace()
+    msp.add_line((X0, Y0), (X0 + 10, Y0), dxfattribs={"layer": "BORDURE"})
+    msp.add_line((X0 + 10, Y0), (0, 0), dxfattribs={"layer": "CARTOUCHE"})
+    msp.add_lwpolyline([(0, 0), (400, 0), (400, 280)], dxfattribs={"layer": "CARTOUCHE"})
+    doc.saveas(tmp_path / "trait.dxf")
+    p = lire_plan(tmp_path / "trait.dxf")
+    assert p.ecartes == 2 and {l.calque for l in p.lignes} == {"BORDURE"}
+    xmin, ymin, xmax, ymax = p.emprise
+    assert xmax - xmin < 11 and ymax - ymin < 1
+
+
+def test_recollage_sans_grille(tmp_path):
+    """Deux extrémités à 1 mm de part et d'autre d'une ligne de la grille de 5 mm sont recollées, et les sommets
+    intermédiaires ne bougent pas."""
+    doc = ezdxf.new("R2010")
+    doc.header["$INSUNITS"] = 6
+    msp = doc.modelspace()
+    x = X0 + 0.0074                                    # 7,4 mm et 8,4 mm : de part et d'autre de 7,5 mm
+    msp.add_lwpolyline([(X0 - 10, Y0), (X0 - 5, Y0 + 0.0123), (x, Y0)], dxfattribs={"layer": "BORDURE"})
+    msp.add_line((x + 0.001, Y0), (X0 + 10, Y0), dxfattribs={"layer": "BORDURE"})
+    doc.saveas(tmp_path / "recollage.dxf")
+    p = lire_plan(tmp_path / "recollage.dxf", systeme="CC44")
+    cs = vers_contraintes(p, {"BORDURE": "bordure"})
+    assert len(cs) == 1 and len(cs[0]["points"]) == 4
+    milieu = changement("L93", source="CC44").point(X0 - 5, Y0 + 0.0123)
+    assert min(math.dist(milieu, q) for q in cs[0]["points"]) < 0.0005
+
+
+def test_morceau_court_du_plan_portee_limitee(tmp_path):
+    """Un tiret de 0,5 m d'un calque de bordure n'a pas derrière lui une bande interdite de 8 m : quand les roues le
+    recouvrent largement, le dépassement mesuré reste de l'ordre de sa longueur (1 m au plus)."""
+    from shapely.geometry import LineString as LS
+    x0, y0 = changement("L93", source="CC44").point(X0, Y0)
+    c = {"type": "bordure", "points": [(x0, y0), (x0 + 0.5, y0)], "ferme": False, "source": SOURCE}
+    axe = np.array([(x0 - 20, y0 + 6), (x0 + 20, y0 + 6)])                   # le véhicule roule au nord
+    roues = LS([(x0 - 20, y0 - 2), (x0 + 20, y0 - 2)]).buffer(2.3, cap_style="flat")   # de y0 + 0,3 à y0 - 4,3
+    k = controler_contraintes([c], roues, roues, axe)
+    assert k and k[0].depassement <= 1.05
+    k = controler_contraintes([dict(c, source=None)], roues, roues, axe)     # bordure relevée sur la photo : 8 m
+    assert k and k[0].depassement > 4
 
 
 def test_vers_contraintes(plan):

@@ -37,11 +37,16 @@ PROFONDEUR_BLOCS = 6
 TYPES_LUS = {"LINE", "LWPOLYLINE", "POLYLINE", "ARC", "CIRCLE", "ELLIPSE", "SPLINE"}
 UNITES_REFUSEES = {1: "pouces", 2: "pieds", 4: "millimètres", 5: "centimètres", 14: "décimètres"}
 
-# Calques reconnus d'après leur nom (sans accents, en majuscules), dans cet ordre : le premier motif trouvé l'emporte.
+# Calques reconnus d'après leur nom (sans accents, en majuscules, « _ - . » changés en espaces). Un calque d'habillage
+# (marquage, hachures, textes, cotes) ou d'objets à démolir reste un fond, même s'il nomme aussi une bordure
+# (« BORDURE_I1_ET_MARQUAGES ») ; sinon le premier motif trouvé l'emporte, dans cet ordre. Bordures normalisées
+# (NF P98-340) : A1, A2 franchissables ; T (trottoir), I (îlot), P, CS non franchissables par les roues.
+EXCLUS = r"MARQUAG|HACHUR|TEXTE|\bTXT\b|\bCOTES?\b|COTATION|ETIQUET|DEMOL|DEPOSE|\bSUPPR"
 MOTIFS = (
-    ("franchissable", r"FRANCH|BATEAU|ABAISS"),
-    ("obstacle", r"MUR|BATI|OBSTACLE|POTEAU|CANDELABRE|LAMPADAIRE|\bMAT\b|BORNE|CLOTURE|GLISSIERE|FACADE|PILE"),
-    ("bordure", r"BORDURE|ILOT|TROTTOIR"),
+    ("franchissable", r"FRANCH|BATEAU|ABAISS|\bBORD\w*\b.*\bA[12]\b"),
+    ("obstacle", r"\bMUR(S|ET|ETS|ETTE|ETTES)?\b|\bBATI(S|MENTS?)?\b|OBSTACLE|POTEAU|CANDELABRE|LAMPADAIRE|"
+                 r"\bMATS?\b|\bBORNES?\b|CLOTURE|GLISSIERE|\bGBA\b|\bDBA\b|FACADE|\bPILES?\b|PORTIQUE"),
+    ("bordure", r"BORDURE|\bBORD\w*\b.*\b(T|I|P|CS)\d\b|ILOT|TROTTOIR|TERRE PLEIN|\bTPC\b"),
 )
 
 
@@ -210,8 +215,10 @@ def lire_plan(chemin: Union[str, Path], systeme: Optional[str] = None) -> PlanDX
     systeme = _systeme_du_plan(echantillon, systeme)
     gardes, ecartes = [], 0
     for calque, couleur, ms in bruts:
-        x, y = ms[0][0][0]
-        if detecter_systeme(float(x), float(y)) != systeme:     # objet loin du projet (cartouche à l'origine…)
+        pts = np.vstack([p for p, _f in ms])
+        (x0, y0), (x1, y1) = pts.min(axis=0), pts.max(axis=0)  # zones rectangulaires : les deux coins suffisent
+        if detecter_systeme(float(x0), float(y0)) != systeme or detecter_systeme(float(x1), float(y1)) != systeme:
+            # objet hors du système, même en partie (cartouche à l'origine, trait tiré jusqu'à l'origine…)
             ecartes += 1
             continue
         gardes.append((calque, couleur, ms))
@@ -251,6 +258,8 @@ def _sans_accents(t: str) -> str:
 def proposer_type(nom: str) -> Optional[str]:
     """Type de contrainte proposé d'après le nom du calque (bordure, franchissable, obstacle), ou None (fond)."""
     t = re.sub(r"[_\-.]", " ", _sans_accents(nom))
+    if re.search(EXCLUS, t):
+        return None
     for code, motif in MOTIFS:
         if re.search(motif, t):
             return code
@@ -281,8 +290,7 @@ def vers_contraintes(plan: PlanDXF, types: dict) -> list[dict]:
                 ouvertes.append(LineString(l.points))
         if not ouvertes:
             continue
-        reseau = shapely.set_precision(MultiLineString(ouvertes), TOLERANCE_JONCTION)
-        fusion = shapely.line_merge(reseau)
+        fusion = shapely.line_merge(MultiLineString(_recoller(ouvertes)))
         for g in getattr(fusion, "geoms", [fusion]):
             if g.is_empty or g.length < LONGUEUR_MIN:
                 continue
@@ -292,6 +300,44 @@ def vers_contraintes(plan: PlanDXF, types: dict) -> list[dict]:
                 res.append(_marquer(nouvelle(type_, coords[:-1], ferme=True), calque))
             elif len(coords) >= 2:
                 res.append(_marquer(nouvelle(type_, coords), calque))
+    return res
+
+
+def _recoller(lignes: list) -> list:
+    """Lignes dont les extrémités distantes de moins de ``TOLERANCE_JONCTION`` sont fusionnées en un même point
+    (moyenne du groupe). Seules les extrémités bougent ; contrairement à un arrondi sur une grille, deux extrémités
+    proches ne sont jamais séparées par une ligne de la grille."""
+    from shapely import LineString
+    coords = [np.asarray(l.coords, dtype=float) for l in lignes]
+    bouts = np.array([c[k] for c in coords for k in (0, -1)])
+    parent = list(range(len(bouts)))
+
+    def racine(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    cases: dict = {}
+    for i, (x, y) in enumerate(bouts):
+        cx, cy = int(math.floor(x / TOLERANCE_JONCTION)), int(math.floor(y / TOLERANCE_JONCTION))
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for j in cases.get((cx + dx, cy + dy), ()):
+                    if math.dist(bouts[i], bouts[j]) < TOLERANCE_JONCTION:
+                        parent[racine(i)] = racine(j)
+        cases.setdefault((cx, cy), []).append(i)
+    groupes: dict = {}
+    for i in range(len(bouts)):
+        groupes.setdefault(racine(i), []).append(i)
+    for membres in groupes.values():
+        if len(membres) > 1:
+            bouts[membres] = bouts[membres].mean(axis=0)
+    res = []
+    for k, c in enumerate(coords):
+        c = c.copy()
+        c[0], c[-1] = bouts[2 * k], bouts[2 * k + 1]
+        if len(c) >= 2 and np.any(np.hypot(*np.diff(c, axis=0).T) > 0):
+            res.append(LineString(c))
     return res
 
 

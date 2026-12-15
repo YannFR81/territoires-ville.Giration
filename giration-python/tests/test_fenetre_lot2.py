@@ -25,7 +25,9 @@ def fenetre(tmp_path_factory):
     app = QApplication.instance() or QApplication([])
     app.setOrganizationName("Giration Tests")
     app.setApplicationName("Giration")
+    from PySide6.QtCore import QSettings
     from giration.gui.fenetre import FenetreGiration
+    avant = {k: QSettings().value(k) for k in QSettings().allKeys()}   # réglages rendus tels quels à la fin
     dossier = tmp_path_factory.mktemp("lot2")
     geo = Georef("L93")
     x0, y0 = geo.depuis_geo(*LOMBERS)
@@ -49,6 +51,10 @@ def fenetre(tmp_path_factory):
     yield f
     f.modifie = False
     f.close()
+    r = QSettings()
+    r.clear()
+    for k, v in avant.items():
+        r.setValue(k, v)
 
 
 def _attendre(f, n=80):

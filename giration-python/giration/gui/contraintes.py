@@ -40,6 +40,7 @@ GRAVES = ("bordure", "obstacle")                # conflit → impossible ; sinon
 TOLERANCE = 0.02                                # m : en deçà, contact négligé
 RAYON_POTEAU = 0.15                             # m : obstacle d'un seul point
 PORTEE_COTE = 8.0                               # m : profondeur de la zone interdite derrière une bordure ouverte
+PORTEE_MIN_PLAN = 1.0                           # m : profondeur minimale derrière un morceau de bordure d'un plan DXF
 
 
 @dataclass
@@ -230,7 +231,10 @@ def controler_contrainte(c: dict, i: int, roues: BaseGeometry, caisse: BaseGeome
                 q = croise if croise.geom_type == "Point" else croise.representative_point()
                 zone = emprise.intersection(g.buffer(0.3, cap_style="flat"))
                 return Conflit(c["type"], i, math.inf, float(q.x), float(q.y), zone, traverse=True)
-        interdit = _cote_interdit(g, axe)
+        portee = PORTEE_COTE
+        if c.get("source") == "plan-dxf":               # morceau d'un plan (bordure coupée, tiret) : sa zone
+            portee = min(PORTEE_COTE, max(PORTEE_MIN_PLAN, float(g.length)))   # ne va pas plus loin que sa longueur
+        interdit = _cote_interdit(g, axe, portee)
         if interdit is None:
             return None
         zone = emprise.intersection(interdit)
