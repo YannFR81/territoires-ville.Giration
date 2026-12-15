@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giration 1.4 — tutoriel</title>
+<style>
+  :root { --bleu:#1f4e79; --gris:#5f6b76; --fond:#f6f8fa; --bord:#d0d7de; }
+  body { font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color:#1f2328; margin:0; }
+  header { background:var(--bleu); color:#fff; padding:18px 28px; }
+  header h1 { margin:0; font-size:24px; } header p { margin:4px 0 0; opacity:.85; }
+  main { max-width:980px; margin:0 auto; padding:10px 28px 40px; }
+  nav { background:var(--fond); border:1px solid var(--bord); border-radius:6px; padding:8px 16px; margin:18px 0; columns:2; }
+  nav a { display:block; color:var(--bleu); text-decoration:none; } nav a:hover { text-decoration:underline; }
+  h2 { color:var(--bleu); border-bottom:2px solid var(--bord); padding-bottom:3px; margin-top:34px; }
+  h3 { margin:20px 0 6px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 14px; font-size:14px; }
+  th, td { border:1px solid var(--bord); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--fond); }
+  kbd { border:1px solid var(--bord); border-bottom-width:2px; border-radius:4px; padding:0 5px; background:#fff; font-size:13px; }
+  code { background:var(--fond); padding:1px 4px; border-radius:3px; font-size:13px; }
+  pre { background:var(--fond); border:1px solid var(--bord); border-radius:6px; padding:10px; overflow:auto; font-size:13px; }
+  figure { margin:12px 0 18px; } figure img { max-width:100%; border:1px solid var(--bord); border-radius:4px; }
+  figcaption { color:var(--gris); font-size:13px; }
+  .note { background:#fff8e1; border-left:4px solid #e0a800; padding:6px 12px; margin:10px 0; }
+  .ok { color:#2e7d32; font-weight:600; } .res { color:#b26a00; font-weight:600; } .ko { color:#c62828; font-weight:600; }
+  ol li, ul li { margin:2px 0; }
+  footer { color:var(--gris); font-size:13px; border-top:1px solid var(--bord); margin-top:40px; padding-top:10px; }
+  @media print { nav { display:none; } h2 { page-break-after:avoid; } figure { page-break-inside:avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Giration 1.4 — tutoriel</h1>
+  <p>Épures de giration des véhicules · portage Python du logiciel Giration 3.3 du CERTU / CEREMA</p>
+</header>
+<main>
+
+<nav>
+  <a href="#installer">1. Installer et lancer</a>
+  <a href="#ecran">2. L’écran</a>
+  <a href="#demarrage">3. Première épure en 5 minutes</a>
+  <a href="#lieu">4. Trouver le lieu, fonds et couches</a>
+  <a href="#vehicule">5. Véhicules</a>
+  <a href="#tracer">6. Tracer et ajuster</a>
+  <a href="#giratoire">7. Giratoire, mesure, anneau</a>
+  <a href="#bordures">8. Bordures et obstacles</a>
+  <a href="#plan">9. Plan DXF du projet</a>
+  <a href="#resultats">10. Lire les résultats</a>
+  <a href="#variantes">11. Variantes et comparaison</a>
+  <a href="#fichiers">12. Enregistrer et exporter</a>
+  <a href="#options">13. Options</a>
+  <a href="#clavier">14. Raccourcis</a>
+  <a href="#cli">15. Ligne de commande</a>
+  <a href="#ia">16. Connecter une IA (MCP)</a>
+  <a href="#exemple">17. Exemple : Garrevaques</a>
+  <a href="#depannage">18. Dépannage</a>
+</nav>
+
+<h2 id="installer">1. Installer et lancer</h2>
+<ol>
+  <li>Décompresser le zip <b>en entier</b> (dossier <code>Giration</code>). Ne pas lancer depuis le zip.</li>
+  <li>Double-cliquer <code>Giration.exe</code>. Le dossier <code>_internal</code> doit rester à côté.</li>
+  <li>SmartScreen (exécutable non signé) : <i>Informations complémentaires</i> → <i>Exécuter quand même</i>.</li>
+</ol>
+<table>
+  <tr><th>Fichier</th><th>Rôle</th></tr>
+  <tr><td><code>Giration.exe</code> + <code>_internal</code></td><td>Application de bureau</td></tr>
+  <tr><td><code>giration-mcp.exe</code></td><td>Connecteur pour une IA (§ 16)</td></tr>
+  <tr><td><code>giration.mcpb</code></td><td>Même connecteur, en extension Claude Desktop</td></tr>
+  <tr><td><code>Garrevaques/</code>, <code>garrevaques.giration</code></td><td>Exemple : plan DXF en CC44 et projet (§ 17)</td></tr>
+</table>
+<p class="note">Internet est nécessaire pour la carte, la photo aérienne et les routes de l’IGN. Le calcul et la ligne de commande fonctionnent hors ligne.</p>
+
+<h2 id="ecran">2. L’écran</h2>
+<figure><img src="ecran.jpg" alt="Fenêtre principale de Giration"><figcaption>Semi-remorque qui tourne à droite au carrefour de la D45.</figcaption></figure>
+<table>
+  <tr><th>Zone</th><th>Contenu</th></tr>
+  <tr><td>Barre 1</td><td>Recherche du lieu, France entière, Photo 20 cm, fond de carte, opacité de la photo, Couches</td></tr>
+  <tr><td>Barre 2</td><td>Annuler / Rétablir, outils (Modifier, Tracer T, Giratoire G, Mesurer M, Anneau A, Bordure B), Terminer, Nouvelle variante, Comparer, Centrer, Exporter</td></tr>
+  <tr><td>Gauche</td><td>Véhicule (silhouette, Changer de véhicule…), Historique (clic = retour à l’étape), Variantes</td></tr>
+  <tr><td>Droite</td><td>Verdict, mesures, courbe de vitesse, conduite, Corrections du véhicule, point sélectionné, position du véhicule (lecture), remarques</td></tr>
+  <tr><td>Bas</td><td>Assistant : ce qu’il faut faire ensuite ; coordonnées du curseur (WGS84 et Lambert-93)</td></tr>
+</table>
+
+<h2 id="demarrage">3. Première épure en 5 minutes</h2>
+<ol>
+  <li>Taper la commune ou l’adresse, <kbd>Entrée</kbd>, puis zoomer à la molette (ou <b>Photo 20 cm</b>).</li>
+  <li><b>Changer de véhicule…</b> → choisir dans la bibliothèque.</li>
+  <li><kbd>T</kbd> : cliquer le départ dans la voie d’arrivée, puis les points de passage du <b>milieu de l’essieu avant</b>.</li>
+  <li><kbd>Entrée</kbd> (ou double-clic, ou clic droit) : fin de saisie.</li>
+  <li>Lire le verdict en haut à droite ; <b>Exporter</b> → DXF ou note PDF.</li>
+</ol>
+
+<h2 id="lieu">4. Trouver le lieu, fonds et couches</h2>
+<table>
+  <tr><th>Saisie dans la recherche</th><th>Exemple</th></tr>
+  <tr><td>Commune ou adresse</td><td><code>Garrevaques</code></td></tr>
+  <tr><td>Latitude, longitude</td><td><code>43.8161, 2.1698</code></td></tr>
+  <tr><td>X Y Lambert-93</td><td><code>619710 6264995</code></td></tr>
+</table>
+<p><b>Fond</b> : Automatique (Plan IGN puis photo), Automatique (OpenStreetMap puis photo), Photo aérienne, Plan IGN, OpenStreetMap. La photo remplace le plan à partir du zoom 16.</p>
+<p><b>Couches</b> : Routes IGN, Chaussée estimée (BD TOPO) et giratoire, Parcelles cadastrales, Bâtiments (contrôlés comme obstacles), Plan DXF du projet.</p>
+
+<h2 id="vehicule">5. Véhicules</h2>
+<p>68 véhicules, cotes des constructeurs et du guide CERTU. Changer de véhicule garde le trajet.</p>
+<table>
+  <tr><th>Famille</th><th>Exemples</th></tr>
+  <tr><td>Véhicules légers, utilitaires, camping-car</td><td>Clio V, 308, Trafic, Master, Kangoo, camping-car 7 m</td></tr>
+  <tr><td>Poids lourds porteurs</td><td>12 t, 19 t, 26 t 6x4, 32 t 8x4</td></tr>
+  <tr><td>Articulés, trains routiers</td><td>Semi 13,60 m, semi benne TP, trains routiers 18,75 m</td></tr>
+  <tr><td>Bus, autocars</td><td>Minibus 8,5 m à bus articulé 18 m ; cars 7 à 15 m, autocar à étage</td></tr>
+  <tr><td>Services techniques, secours</td><td>BOM 19 t et 26 t, Unimog, balayeuse ; CCF, EPA 32 m, FPT, VSAV</td></tr>
+  <tr><td>Agricole, cycles</td><td>Tracteur 180 ch, tracteur + benne ; vélo, vélo cargo</td></tr>
+  <tr><td>Référence CERTU 2007</td><td>Les 10 véhicules de Giration 3.3 (convois, semi, bus, BOM…)</td></tr>
+</table>
+
+<h2 id="tracer">6. Tracer et ajuster</h2>
+<ul>
+  <li><b>Pointillé rouge</b> : limite du braquage, à ne pas franchir. <b>Pointillé bleu</b> : virage confortable.</li>
+  <li><b>Fantôme</b> : le véhicule et son enveloppe si l’on cliquait ici.</li>
+  <li>Départ et arrivée calés au milieu de la voie de droite (BD TOPO) ; <kbd>Alt</kbd> + clic pour ne pas caler.</li>
+  <li><kbd>Retour arrière</kbd> enlève le dernier point ; <kbd>Échap</kbd> revient au mode Modifier.</li>
+  <li>Fin de saisie : un virage trop serré est élargi ; s’il manque de place, l’écart à vos points est chiffré. <b>Aucun point n’est déplacé</b> : votre saisie reste en pointillé rouge, <kbd>Ctrl</kbd>+<kbd>Z</kbd> la rend.</li>
+</ul>
+<table>
+  <tr><th>Ajuster</th><th>Geste</th></tr>
+  <tr><td>Déplacer un point</td><td>Glisser (mode Modifier)</td></tr>
+  <tr><td>Rayon d’un virage</td><td><kbd>Ctrl</kbd> + molette sur le point, ou panneau « Point sélectionné » (rayon proposé ou imposé, 1 à 500 m)</td></tr>
+  <tr><td>Insérer, supprimer un point, rayon</td><td>Clic droit sur le point ; <kbd>Suppr</kbd></td></tr>
+  <tr><td>Copier les coordonnées, centrer</td><td>Clic droit sur la carte</td></tr>
+  <tr><td>Sens de marche</td><td>Édition → Inverser le sens de marche</td></tr>
+</table>
+
+<h2 id="giratoire">7. Giratoire, mesure, anneau</h2>
+<table>
+  <tr><th>Outil</th><th>Usage</th></tr>
+  <tr><td><b>Giratoire</b> <kbd>G</kbd></td><td>Cliquer la branche d’entrée, puis la branche de sortie : le véhicule fait le tour de l’îlot.</td></tr>
+  <tr><td><b>Mesurer</b> <kbd>M</kbd></td><td>Deux clics d’un bord de chaussée à l’autre sur la photo : corrige la largeur et l’axe de la BD TOPO. Carte → Annuler les corrections de la chaussée.</td></tr>
+  <tr><td><b>Anneau</b> <kbd>A</kbd></td><td>Si l’anneau BD TOPO est décalé : 3 clics sur la bordure extérieure, 1 sur le bord intérieur de la chaussée, 1 sur le bord de l’îlot (<kbd>Entrée</kbd> s’il n’y a pas de bande franchissable). Poignées pour ajuster.</td></tr>
+  <tr><td>Girabase</td><td>Fichier → Ouvrir un site Girabase (.gsite) : îlot et bande exacts. Fichier → Enregistrer l’anneau pour Girabase.</td></tr>
+</table>
+
+<h2 id="bordures">8. Bordures et obstacles</h2>
+<p><kbd>B</kbd> puis clic par clic sur la photo ; <kbd>Entrée</kbd> pour finir, clic sur le premier point pour fermer. La flèche du bouton choisit le type ; clic droit sur une bordure pour la changer ou la supprimer.</p>
+<table>
+  <tr><th>Type</th><th>Règle</th><th>Si touché</th></tr>
+  <tr><td>Bordure basse</td><td>Le porte-à-faux passe, pas les roues</td><td class="ko">Impossible</td></tr>
+  <tr><td>Bordure haute, mur</td><td>Rien ne passe</td><td class="ko">Impossible</td></tr>
+  <tr><td>Obstacle ponctuel (poteau, mât, borne)</td><td>Un clic ; la caisse ne doit pas le toucher</td><td class="ko">Impossible</td></tr>
+  <tr><td>Bordure franchissable, bateau</td><td>Passage toléré</td><td class="res">Réserve</td></tr>
+  <tr><td>Bâtiment BD TOPO</td><td>Précision de quelques mètres</td><td class="res">Réserve</td></tr>
+</table>
+<p>Chaque conflit est surligné sur la carte avec sa valeur.</p>
+
+<h2 id="plan">9. Plan DXF du projet</h2>
+<p>Pour un carrefour encore en projet : le plan d’AutoCAD ou de COVADIS sert de fond et ses bordures sont contrôlées.</p>
+<figure><img src="menu-dxf.jpg" alt="Menu DXF" style="max-width:420px"></figure>
+<ol>
+  <li><b>DXF → Importer un plan DXF du projet…</b> Plan en Lambert-93 ou en zone CC (CC42 à CC50 ; CC44 dans le Tarn), détectée seule.</li>
+  <li>Choisir pour chaque calque : <b>Fond seulement</b>, <b>Bordure basse</b>, <b>Bordure haute ou mur</b>, <b>Bordure franchissable</b>. Les noms usuels sont reconnus (BORDURE, ILOT, T2, I1, MUR, POTEAU, BATEAU, A2, CANIVEAU…) ; marquages, hachures, textes et cotes restent un fond.</li>
+  <li>Laisser cochée <b>Carrefour en projet</b> : la chaussée BD TOPO est ignorée, c’est le plan qui fait foi.</li>
+</ol>
+<figure><img src="calques-plan-dxf.jpg" alt="Choix des calques du plan" style="max-width:640px"><figcaption>Choix des calques contrôlés.</figcaption></figure>
+<figure><img src="plan-dxf-importe.jpg" alt="Plan DXF calé sur la photo"><figcaption>Plan calé sur la photo ; la barre d’état donne le nombre de bordures contrôlées.</figcaption></figure>
+<p><b>DXF → Calques du plan DXF…</b> pour revenir sur ce choix ; <b>Retirer le plan DXF</b> pour l’enlever. Les objets à plus de 5 km du centre du plan (légendes, cartouches) sont écartés.</p>
+
+<h2 id="resultats">10. Lire les résultats</h2>
+<table>
+  <tr><th>Verdict</th><th>Sens</th></tr>
+  <tr><td class="ok">Passe</td><td>Le véhicule suit le trajet sans dépasser son braquage, sans conflit.</td></tr>
+  <tr><td class="res">Passe avec réserves</td><td>Bordure franchissable, bâti BD TOPO, roues hors chaussée estimée, écart à la saisie…</td></tr>
+  <tr><td class="ko">Ne passe pas</td><td>Bordure, mur, obstacle touché, ou braquage impossible.</td></tr>
+</table>
+<table>
+  <tr><th>Mesure</th><th>Définition</th></tr>
+  <tr><td>Emprise max</td><td>Largeur balayée par la carrosserie, perpendiculairement au trajet</td></tr>
+  <tr><td>Emprise des roues</td><td>Largeur balayée par les roues (« entre trottoirs »)</td></tr>
+  <tr><td>Rayon mini</td><td>Plus petit rayon du trajet du milieu de l’essieu avant</td></tr>
+  <tr><td>Braquage max</td><td>En % du braquage possible du véhicule</td></tr>
+  <tr><td>Articulation</td><td>Angle maximal entre deux éléments (articulés)</td></tr>
+  <tr><td>Vitesse</td><td>Calculée : entrée → minimum → sortie ; conduite prudente, normale (CERTU, 15 °/s) ou expérimentée</td></tr>
+  <tr><td>Votre saisie</td><td>Suivie exactement, ou écart chiffré</td></tr>
+  <tr><td>Chaussée</td><td>Comparaison avec la chaussée BD TOPO (et l’îlot Girabase)</td></tr>
+</table>
+<p><b>Position du véhicule</b> : curseur, ou ▶ pour le faire rouler à la vitesse calculée. <b>Corrections du véhicule</b> : relance l’élargissement des virages trop serrés.</p>
+
+<h2 id="variantes">11. Variantes, comparaison, historique</h2>
+<ul>
+  <li><b>Nouvelle variante</b> : copie de la variante active, pour un autre essai. Les autres restent en contour.</li>
+  <li><b>Édition → Même trajet, autre véhicule…</b> : copie et change le véhicule.</li>
+  <li><b>Comparer</b> : emprises, braquage, vitesse et conflits côte à côte.</li>
+  <li><b>Historique</b> : cliquer une étape pour y revenir ; <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> à tout moment.</li>
+</ul>
+
+<h2 id="fichiers">12. Enregistrer et exporter</h2>
+<p>Projet : <b>Fichier → Enregistrer</b> (<code>.giration</code> : variantes, bordures, plan, options).</p>
+<figure><img src="menu-exporter.jpg" alt="Menu Exporter" style="max-width:420px"></figure>
+<table>
+  <tr><th>Export</th><th>Contenu</th></tr>
+  <tr><td>DXF (AutoCAD, COVADIS)</td><td>Épures, bordures et obstacles, en Lambert-93 ou dans la zone CC du lieu</td></tr>
+  <tr><td>Note de giration (PDF)</td><td>Synthèse, plan, résultats, courbe de vitesse, points d’attention, comparaison des variantes, hypothèses</td></tr>
+  <tr><td>KML, GeoJSON</td><td>Google Earth, QGIS</td></tr>
+  <tr><td>JSON du calcul</td><td>Tous les résultats, pour un autre outil</td></tr>
+  <tr><td>Image de la carte (PNG)</td><td>La vue affichée</td></tr>
+</table>
+
+<h2 id="options">13. Options</h2>
+<table>
+  <tr><th>Option</th><th>Effet</th></tr>
+  <tr><td>Guides de braquage</td><td>Pointillés rouge et bleu pendant la saisie</td></tr>
+  <tr><td>Fantôme du véhicule</td><td>Aperçu du véhicule sous le curseur</td></tr>
+  <tr><td>Caler le départ et l’arrivée</td><td>Au milieu de la voie de droite</td></tr>
+  <tr><td>Corrections d’office / proposées</td><td>Appliquées tout de suite, ou affichées en vert avec Appliquer / Ignorer</td></tr>
+  <tr><td>Ne pas tenir compte de la chaussée BD TOPO</td><td>Quand l’IGN est décalé de la photo, ou pour un projet ; enregistré avec le projet</td></tr>
+  <tr><td>Circulation à gauche</td><td>Pour l’étranger (voies, sens des giratoires)</td></tr>
+  <tr><td>Marge au bord extérieur de l’anneau</td><td>Distance gardée à la bordure extérieure du giratoire</td></tr>
+</table>
+
+<h2 id="clavier">14. Raccourcis</h2>
+<table>
+  <tr><th>Touche</th><th>Action</th><th>Touche</th><th>Action</th></tr>
+  <tr><td><kbd>T</kbd></td><td>Tracer</td><td><kbd>Entrée</kbd></td><td>Terminer la saisie</td></tr>
+  <tr><td><kbd>G</kbd></td><td>Giratoire</td><td><kbd>Retour arrière</kbd></td><td>Enlever le dernier point</td></tr>
+  <tr><td><kbd>M</kbd></td><td>Mesurer</td><td><kbd>Suppr</kbd></td><td>Supprimer le point sélectionné</td></tr>
+  <tr><td><kbd>A</kbd></td><td>Anneau</td><td><kbd>Échap</kbd></td><td>Mode Modifier</td></tr>
+  <tr><td><kbd>B</kbd></td><td>Bordure</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Annuler / Rétablir</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>France entière</td><td><kbd>Ctrl</kbd>+<kbd>N</kbd> / <kbd>O</kbd> / <kbd>S</kbd></td><td>Nouveau / Ouvrir / Enregistrer</td></tr>
+  <tr><td><kbd>Ctrl</kbd> + molette</td><td>Rayon du virage sous le curseur</td><td><kbd>Alt</kbd> + clic</td><td>Point sans calage sur la voie</td></tr>
+</table>
+
+<h2 id="cli">15. Ligne de commande (à partir d’un DXF)</h2>
+<ol>
+  <li>Dans AutoCAD, dessiner le trajet du milieu de l’essieu avant en polyligne (calque <code>GIR_AXE</code>), dans le sens de marche, en mètres.</li>
+  <li>Enregistrer en DXF, le glisser sur <code>giration.exe</code> et répondre aux questions (véhicule, rayon de raccord, conduite).</li>
+  <li>Résultat à côté du DXF : <code>&lt;plan&gt; - giration.dxf</code> (calques <code>GIR_&lt;véhicule&gt;_…</code>), KML, GeoJSON, JSON, TXT.</li>
+</ol>
+<pre>giration.exe vehicules bus
+giration.exe vehicule certu-bus-articul
+giration.exe calculer plan.dxf -v certu-camion-semi-remorque -v bus-standard-12m --raccord 12
+             [--calque GIR_AXE] [--systeme L93|CC44|local|auto] [--conduite prudent|normal|expérimenté]
+             [--sortie dossier] [--inverser] [--origine lat,lon]
+giration.exe valider</pre>
+
+<h2 id="ia">16. Connecter une IA (MCP)</h2>
+<p>Claude, Antigravity, Cursor… peuvent calculer des épures, contrôler un plan, et agir dans la fenêtre ouverte.</p>
+<figure><img src="menu-aide.jpg" alt="Menu ?" style="max-width:340px"></figure>
+<ol>
+  <li><b>? → Connecter une IA (MCP)…</b></li>
+  <li><b>Dossier du connecteur</b> : <code>C:\Outils\Giration</code> proposé (<b>Choisir…</b>, ou taper le chemin puis <kbd>Entrée</kbd>). Le chemin donné à l’IA reste valable d’une version à l’autre.</li>
+  <li><b>Copier pour mon IA</b>, coller dans l’IA : elle ajoute le serveur <code>giration</code>.</li>
+  <li>Ouvrir une <b>nouvelle conversation</b> (la liste des outils est fixée à l’ouverture).</li>
+</ol>
+<figure><img src="connecter-ia.jpg" alt="Fenêtre Connecter une IA" style="max-width:640px"></figure>
+<table>
+  <tr><th>IA</th><th>Installation</th></tr>
+  <tr><td>Claude Desktop</td><td>Paramètres → Extensions : glisser <code>giration.mcpb</code>. Ou le bloc JSON dans la configuration, puis redémarrer.</td></tr>
+  <tr><td>Claude Code</td><td><code>claude mcp add giration -- C:\Outils\Giration\giration-mcp.exe</code></td></tr>
+  <tr><td>Antigravity</td><td><code>agy mcp add giration -- C:\Outils\Giration\giration-mcp.exe</code>, puis <code>agy mcp list</code></td></tr>
+  <tr><td>Cursor, VS Code…</td><td>Le même bloc JSON dans leur configuration MCP</td></tr>
+</table>
+<p>Après une mise à jour de Giration : <b>Mettre à jour le connecteur</b> (quitter d’abord l’IA qui l’utilise).</p>
+<h3>Outils de calcul (sans affichage)</h3>
+<table>
+  <tr><th>Outil</th><th>Rôle</th></tr>
+  <tr><td><code>vehicules</code>, <code>fiche_vehicule</code></td><td>Bibliothèque, dimensions, braquage, rayons</td></tr>
+  <tr><td><code>calculer_trace</code></td><td>Épure d’un tracé décrit par droites et arcs</td></tr>
+  <tr><td><code>calculer_dxf</code></td><td>Épures des tracés d’un DXF ; écrit DXF, KML, GeoJSON, JSON, TXT</td></tr>
+  <tr><td><code>lire_plan_dxf</code></td><td>Système, calage, calques et contrôles proposés</td></tr>
+  <tr><td><code>controler_trajet_sur_plan</code></td><td>Trajet du calque GIR_AXE contrôlé contre les bordures : <span class="ok">POSSIBLE</span>, <span class="res">POSSIBLE AVEC RÉSERVES</span>, <span class="ko">IMPOSSIBLE</span></td></tr>
+  <tr><td><code>valider_moteur</code>, <code>a_propos</code></td><td>Contrôles de précision ; version</td></tr>
+</table>
+<h3>Pilotage de la fenêtre ouverte (<code>fenetre_*</code>)</h3>
+<table>
+  <tr><th>Outil</th><th>Rôle</th></tr>
+  <tr><td><code>fenetre_etat</code></td><td>Projet, plan, variantes, véhicule, tracé, verdict, conflits</td></tr>
+  <tr><td><code>fenetre_importer_plan_dxf</code>, <code>fenetre_calques_plan_dxf</code>, <code>fenetre_retirer_plan_dxf</code></td><td>Plan DXF et calques contrôlés</td></tr>
+  <tr><td><code>fenetre_vehicule</code>, <code>fenetre_tracer</code></td><td>Véhicule ; trajet (Lambert-93 ou CC, rayons imposés)</td></tr>
+  <tr><td><code>fenetre_nouvelle_variante</code>, <code>fenetre_choisir_variante</code></td><td>Comparer véhicules ou trajets</td></tr>
+  <tr><td><code>fenetre_annuler</code>, <code>fenetre_retablir</code>, <code>fenetre_centrer</code>, <code>fenetre_capture</code></td><td>Ctrl+Z, Ctrl+Y, centrer, image PNG</td></tr>
+</table>
+<p class="note">Chaque action de l’IA est une étape « IA : … » de l’historique, annulable par <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Pour l’interdire : décocher <b>? → Autoriser le pilotage par une IA</b>. La liaison connecteur ↔ fenêtre reste sur le PC (127.0.0.1, jeton secret).</p>
+
+<h2 id="exemple">17. Exemple : carrefour de Garrevaques (D45)</h2>
+<ol>
+  <li>Ouvrir <code>garrevaques.giration</code>, ou chercher « Garrevaques ».</li>
+  <li>DXF → Importer <code>Garrevaques/D45-EtudeDuCarrefour_CC44.dxf</code> (CC44 détecté ; BORDURE et ILOT_BORDURE_I1 en bordure basse).</li>
+  <li>Choisir le bus ou la semi-remorque, tracer le mouvement, lire le verdict.</li>
+  <li>Nouvelle variante → autre véhicule ; Comparer ; Exporter la note PDF.</li>
+</ol>
+<p>À une IA connectée : « Contrôle le tourne-à-droite du bus de la D45 vers le sud-ouest sur le plan D45-EtudeDuCarrefour_CC44.dxf ».</p>
+
+<h2 id="depannage">18. Dépannage</h2>
+<table>
+  <tr><th>Problème</th><th>Solution</th></tr>
+  <tr><td>Windows bloque Giration.exe</td><td>SmartScreen : Informations complémentaires → Exécuter quand même ; sur un poste géré, voir le service informatique.</td></tr>
+  <tr><td>Carte blanche, pas de photo</td><td>Connexion Internet, proxy ; zoomer au-delà du niveau 16.</td></tr>
+  <tr><td>Routes décalées de la photo</td><td>Mesurer (M), Anneau (A), ou Options → Ne pas tenir compte de la chaussée BD TOPO.</td></tr>
+  <tr><td>Plan DXF non calé</td><td>Plan en mètres, en Lambert-93 ou CC42–CC50 ; objets à plus de 5 km écartés.</td></tr>
+  <tr><td>L’IA ne voit pas les outils</td><td>Redémarrer l’IA, ouvrir une nouvelle conversation ; Antigravity : <code>agy mcp list</code>.</td></tr>
+  <tr><td>L’IA n’agit pas dans la fenêtre</td><td>Giration ouvert, ? → Autoriser le pilotage coché, aucune boîte de dialogue ouverte.</td></tr>
+  <tr><td>« Copie impossible » du connecteur</td><td>Quitter l’IA qui l’utilise, puis Mettre à jour le connecteur.</td></tr>
+</table>
+
+<footer>Giration 1.4 — portage Python par YannFR81 du logiciel Giration du CERTU / CEREMA. Licence GNU GPL v3. Ce portage n’est ni édité ni validé par le CEREMA. Les épures sont une aide : la photo et le plan font foi, l’ingénieur décide.</footer>
+</main>
+</body>
+</html>

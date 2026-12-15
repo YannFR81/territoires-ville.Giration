@@ -1,5 +1,6 @@
 GIRATION 1.4.0 - épures de giration (portage du logiciel Giration du CERTU/CEREMA)
 L'intelligence artificielle au service de l'action publique efficiente.
+Tutoriel complet, illustré : Tutoriel\tutoriel-giration.html (dans les sources : docs/tutoriel/).
 
 APPLICATION DE BUREAU : Giration.exe (double-clic)
 1. Chercher la commune ou l'adresse, ou zoomer à la molette jusqu'à la photo aérienne (bouton « Photo 20 cm »).
@@ -33,7 +34,7 @@ CONNECTER UNE IA (MCP) : Claude, Antigravity, Cursor… calculent et contrôlent
    Entrée). Giration y copie giration-mcp.exe ; le chemin donné à l'IA reste valable d'une version à l'autre.
    Après une mise à jour de Giration : « Mettre à jour le connecteur » (quitter d'abord l'IA qui l'utilise).
 3. « Copier pour mon IA », puis coller le texte dans l'IA : il lui dit comment ajouter le serveur « giration ».
-   Claude Desktop : on peut aussi double-cliquer giration.mcpb (extension prête à installer).
+   Claude Desktop : on peut aussi glisser giration.mcpb dans Paramètres > Extensions.
 4. Ouvrir une NOUVELLE conversation (la liste des outils est fixée à l'ouverture), puis demander par exemple :
    « contrôle le passage du bus sur le plan D45-EtudeDuCarrefour_CC44.dxf ».
 Ce que l'IA peut faire :
