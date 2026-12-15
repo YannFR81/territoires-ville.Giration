@@ -15,6 +15,17 @@ Modèle d'entrée :
 
 ---
 
+## 2026-12-15 (soir) — Claude — branche master
+- Fait : PR n° 4 (serveur-mcp → master du fork) fusionnée (342aa6c) ; branches fusionnées supprimées. LISEZMOI :
+  partie « Connecter une IA (MCP) ». Tutoriel HTML illustré `giration-python/docs/tutoriel/` (poussé, 0a3c337).
+  Correction : « Recharger les routes (BD TOPO) » semblait ne rien faire quand la chaussée est ignorée (carrefour
+  en projet) ; message dans la barre d'état, `fenetre_etat` donne `routes_bd_topo` (2d25fb3, NON poussé).
+- Vérifié : 165 tests réussis, 2 sautés ; reproduit dans la fenêtre (10 tronçons chargés, rien d'affiché).
+- En suspens : pousser 2d25fb3 (YannFR81 : « on attend ») ; reconstruire Giration.exe et refaire le zip ; déposer le
+  zip sur le Drive (connecteur limité à 7 Mo, à faire à la main) ; relire la correction (Antigravity).
+- Question pour YannFR81 : le pont `fenetre_*` ne trouvait pas une fenêtre lancée depuis Claude, mais trouve celle
+  lancée par vous : à confirmer au prochain test.
+
 ## 2026-12-15 — Claude — branche import-plan-dxf
 - Fait : Giration Python 1.4.0, import du plan DXF du projet (Fichier > Importer un plan DXF du projet). Plan en
   L93 ou CC (détecté ou demandé), converti en Lambert-93 (similitude locale si écart < 1 mm, sinon point par point),
