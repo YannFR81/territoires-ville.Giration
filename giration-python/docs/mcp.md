@@ -26,14 +26,14 @@ claude mcp add giration -- C:\chemin\vers\python.exe -m giration.serveur_mcp
   "mcpServers": {
     "giration": {
       "command": "C:\\chemin\\vers\\python.exe",
-      "args": ["-m", "giration.serveur_mcp"],
-      "cwd": "D:\\Claude\\Projets\\territoires-ville.Giration\\giration-python"
+      "args": ["-m", "giration.serveur_mcp"]
     }
   }
 }
 ```
 
-`python.exe` est celui d’un environnement où Giration et `mcp` sont installés.
+`python.exe` est celui d’un environnement où Giration est installé avec `pip install -e ".[mcp]"` : le serveur se
+lance alors de n’importe quel dossier (tous les clients ne prennent pas en charge la clé `cwd`).
 
 ## Outils
 
