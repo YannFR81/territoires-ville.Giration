@@ -51,7 +51,7 @@ class DialoguePlan(QDialog):
         lignes = [f"<b>{html.escape(plan.chemin.name)}</b> — {n} objets lus, coordonnées <b>{SYSTEMES[plan.systeme].nom}</b>.",
                   f"<span style='color:gray'>Calage : {html.escape(plan.methode)}.</span>"]
         if plan.ecartes:
-            lignes.append(f"{plan.ecartes} objet(s) loin du projet (cartouche, légende à l'origine…) écarté(s).")
+            lignes.append(f"{plan.ecartes} objet(s) loin du projet (cartouche, légende à l’origine…) écarté(s).")
         lignes.append("Choisissez les calques contrôlés : les roues ne franchissent pas une <b>bordure basse</b>, rien "
                       "ne passe une <b>bordure haute ou un mur</b>, une <b>bordure franchissable</b> donne une réserve. "
                       "Les autres calques restent un fond de plan.")
@@ -117,7 +117,7 @@ class OutilsPlanDXF:
     def _menu_plan(self, m) -> None:
         """Entrées du menu Fichier."""
         a = m.addAction("Importer un plan DXF du projet (AutoCAD, COVADIS)…")
-        a.setToolTip("Plan en Lambert-93 ou CC : affiché sous l'épure ; les calques de bordures sont contrôlés")
+        a.setToolTip("Plan en Lambert-93 ou CC : affiché sous l’épure ; les calques de bordures sont contrôlés")
         a.triggered.connect(lambda _=False: self.importer_plan_dxf())
         self.act_calques_plan = m.addAction("Calques du plan DXF…")
         self.act_calques_plan.triggered.connect(self.calques_plan_dxf)

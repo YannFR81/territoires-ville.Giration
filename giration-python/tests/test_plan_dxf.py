@@ -108,6 +108,13 @@ def test_unites_et_plan_non_georeference(tmp_path):
     # bordures normalisées : A1, A2 franchissables ; T, I, P, CS non
     ("BORD_A2", "franchissable"), ("BORD-T2", "bordure"), ("BORD_CS1", "bordure"), ("TPC", "bordure"),
     ("TERRE-PLEIN", "bordure"),
+    # relecture Vibe (décisions YannFR81)
+    ("POTEAUX", "obstacle"), ("CANDELABRES", "obstacle"), ("LAMPADAIRES", "obstacle"), ("ARBRES", "obstacle"),
+    ("SEPARATEUR_DE_VOIES", "obstacle"), ("MOBILIER_URBAIN", "obstacle"), ("BARRIERE_DE_SECURITE", "obstacle"),
+    ("BORDURE_COTE_DROIT", "bordure"), ("BORDURE_COTE_DROITE", "bordure"), ("COTE_GAUCHE", None),
+    ("COTE_DROIT", None), ("COTATION", None), ("BORDURE_COTES", None),
+    ("BORDURE_BAISSEE", "franchissable"), ("PASSAGE_PMR", "franchissable"), ("RAMPE_PMR", "franchissable"),
+    ("BORD_CC1", "franchissable"), ("CANIVEAU", "franchissable"), ("BORD_A1", "franchissable"),
 ])
 def test_proposer_type(nom, attendu):
     assert proposer_type(nom) == attendu
@@ -126,6 +133,20 @@ def test_objet_tire_jusqu_a_l_origine_ecarte(tmp_path):
     assert p.ecartes == 2 and {l.calque for l in p.lignes} == {"BORDURE"}
     xmin, ymin, xmax, ymax = p.emprise
     assert xmax - xmin < 11 and ymax - ymin < 1
+
+
+def test_objet_a_plus_de_5_km_ecarte(tmp_path):
+    """Une légende dessinée en vraies coordonnées à 8 km du carrefour est écartée ; ce qui est à 1 km reste."""
+    doc = ezdxf.new("R2010")
+    doc.header["$INSUNITS"] = 6
+    msp = doc.modelspace()
+    for k in range(3):
+        msp.add_line((X0 + 10 * k, Y0), (X0 + 10 * k + 8, Y0), dxfattribs={"layer": "BORDURE"})
+    msp.add_line((X0 + 1000, Y0), (X0 + 1010, Y0), dxfattribs={"layer": "BORDURE"})
+    msp.add_lwpolyline([(X0 + 8000, Y0), (X0 + 8100, Y0), (X0 + 8100, Y0 + 50)], dxfattribs={"layer": "LEGENDE"})
+    doc.saveas(tmp_path / "legende.dxf")
+    p = lire_plan(tmp_path / "legende.dxf")
+    assert p.ecartes == 1 and {l.calque for l in p.lignes} == {"BORDURE"} and p.objets["BORDURE"] == 4
 
 
 def test_recollage_sans_grille(tmp_path):

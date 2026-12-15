@@ -20,8 +20,8 @@ APPLICATION DE BUREAU : Giration.exe (double-clic)
    Clic par clic, Entrée pour finir, clic sur le premier point pour fermer ; flèche du bouton : type.
    Les bâtiments de la BD TOPO sont aussi contrôlés (réserve ; menu Couches).
 8. Plan du projet : Fichier > Importer un plan DXF du projet (AutoCAD, COVADIS, en Lambert-93 ou CC44…). Le plan
-   s'affiche sous l'épure, calé sur la carte ; choisissez les calques contrôlés (bordure basse, bordure haute ou
-   mur, bordure franchissable), les autres restent un fond. Pour un carrefour encore à l'état de projet.
+   s’affiche sous l’épure, calé sur la carte ; choisissez les calques contrôlés (bordure basse, bordure haute ou
+   mur, bordure franchissable), les autres restent un fond. Pour un carrefour encore à l’état de projet.
 9. Comparer : variantes côte à côte ; Édition > Même trajet, autre véhicule.
 10. Exporter : DXF en Lambert-93 ou CC44 (AutoCAD, COVADIS) avec les bordures et obstacles ; note de giration
    en PDF ; KML, GeoJSON.

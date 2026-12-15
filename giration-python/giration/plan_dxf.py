@@ -40,14 +40,19 @@ UNITES_REFUSEES = {1: "pouces", 2: "pieds", 4: "millimètres", 5: "centimètres"
 # Calques reconnus d'après leur nom (sans accents, en majuscules, « _ - . » changés en espaces). Un calque d'habillage
 # (marquage, hachures, textes, cotes) ou d'objets à démolir reste un fond, même s'il nomme aussi une bordure
 # (« BORDURE_I1_ET_MARQUAGES ») ; sinon le premier motif trouvé l'emporte, dans cet ordre. Bordures normalisées
-# (NF P98-340) : A1, A2 franchissables ; T (trottoir), I (îlot), P, CS non franchissables par les roues.
-EXCLUS = r"MARQUAG|HACHUR|TEXTE|\bTXT\b|\bCOTES?\b|COTATION|ETIQUET|DEMOL|DEPOSE|\bSUPPR"
+# (NF P98-340) : A1, A2 franchissables ; T (trottoir), I (îlot), P, CS non franchissables par les roues ; caniveaux
+# (CC) franchissables par défaut (relecture Vibe, décision YannFR81). « COTE GAUCHE / DROITE » n'est pas une cotation.
+EXCLUS = (r"MARQUAG|HACHUR|TEXTE|\bTXT\b|COTATION|\bCOTES?\b(?!\s+(GAUCHES?|DROITE?S?|HAUT|BAS)\b)|ETIQUET|DEMOL|"
+          r"DEPOSE|\bSUPPR")
 MOTIFS = (
-    ("franchissable", r"FRANCH|BATEAU|ABAISS|\bBORD\w*\b.*\bA[12]\b"),
+    ("franchissable", r"FRANCH|BATEAU|ABAISS|\bBAISS\w*\b|\bPMR\b|\bRAMPES?\b|CANIVEAU|"
+                      r"\bBORD\w*\b.*\b(A[12]|CC\d)\b"),
     ("obstacle", r"\bMUR(S|ET|ETS|ETTE|ETTES)?\b|\bBATI(S|MENTS?)?\b|OBSTACLE|POTEAU|CANDELABRE|LAMPADAIRE|"
-                 r"\bMATS?\b|\bBORNES?\b|CLOTURE|GLISSIERE|\bGBA\b|\bDBA\b|FACADE|\bPILES?\b|PORTIQUE"),
+                 r"\bMATS?\b|\bBORNES?\b|CLOTURE|GLISSIERE|BARRIERE|\bGBA\b|\bDBA\b|FACADE|\bPILES?\b|PORTIQUE|"
+                 r"\bARBRES?\b|\bMOBILIER\b|\bSEPARATEURS?\b"),
     ("bordure", r"BORDURE|\bBORD\w*\b.*\b(T|I|P|CS)\d\b|ILOT|TROTTOIR|TERRE PLEIN|\bTPC\b"),
 )
+DISTANCE_MAX = 5000.0                # m : un objet plus loin du centre du plan est écarté (légende à côté du plan…)
 
 
 class PlanNonGeoreference(ValueError):
@@ -162,8 +167,8 @@ def _systeme_du_plan(echantillon: np.ndarray, impose: Optional[str]) -> str:
     s = detecter_systeme(float(x), float(y))
     if s is None:
         raise PlanNonGeoreference(
-            f"Le plan n'est ni en Lambert-93 ni dans une zone CC (milieu du dessin : X = {x:.0f}, Y = {y:.0f}). "
-            "Giration a besoin d'un plan géoréférencé pour le placer sous l'épure : dans COVADIS ou AutoCAD, "
+            f"Le plan n’est ni en Lambert-93 ni dans une zone CC (milieu du dessin : X = {x:.0f}, Y = {y:.0f}). "
+            "Giration a besoin d’un plan géoréférencé pour le placer sous l’épure : dans COVADIS ou AutoCAD, "
             "enregistrez-le en coordonnées Lambert-93 ou CC.")
     return s
 
@@ -203,28 +208,31 @@ def lire_plan(chemin: Union[str, Path], systeme: Optional[str] = None) -> PlanDX
     unites = doc.header.get("$INSUNITS", 0)
     if unites in UNITES_REFUSEES:
         raise ValueError(f"Le plan est en {UNITES_REFUSEES[unites]} : Giration attend un plan en mètres "
-                         "(commande UNITES d'AutoCAD, puis MISE À L'ÉCHELLE).")
+                         "(commande UNITES d’AutoCAD, puis MISE À L’ÉCHELLE).")
     bruts, objets = [], {}
     for e, calque, couleur in _entites(doc.modelspace(), doc):
         morceaux = _morceaux(e)
         if morceaux:
             bruts.append((calque, couleur, morceaux))
     if not bruts:
-        raise ValueError("Le plan ne contient ni ligne, ni polyligne, ni arc dans l'espace objet.")
+        raise ValueError("Le plan ne contient ni ligne, ni polyligne, ni arc dans l’espace objet.")
     echantillon = np.array([m[0][0] for _c, _k, ms in bruts for m in ms])
     systeme = _systeme_du_plan(echantillon, systeme)
+    xm, ym = np.median(echantillon, axis=0)
     gardes, ecartes = [], 0
     for calque, couleur, ms in bruts:
         pts = np.vstack([p for p, _f in ms])
         (x0, y0), (x1, y1) = pts.min(axis=0), pts.max(axis=0)  # zones rectangulaires : les deux coins suffisent
-        if detecter_systeme(float(x0), float(y0)) != systeme or detecter_systeme(float(x1), float(y1)) != systeme:
-            # objet hors du système, même en partie (cartouche à l'origine, trait tiré jusqu'à l'origine…)
+        if detecter_systeme(float(x0), float(y0)) != systeme or detecter_systeme(float(x1), float(y1)) != systeme \
+                or math.hypot((x0 + x1) / 2 - xm, (y0 + y1) / 2 - ym) > DISTANCE_MAX:
+            # objet hors du système, même en partie (cartouche à l'origine, trait tiré jusqu'à l'origine…), ou
+            # loin du centre du plan (légende, cartouche dessinés à côté en vraies coordonnées)
             ecartes += 1
             continue
         gardes.append((calque, couleur, ms))
         objets[calque] = objets.get(calque, 0) + 1
     if not gardes:
-        raise PlanNonGeoreference("Aucun objet du plan n'est dans le système détecté.")
+        raise PlanNonGeoreference("Aucun objet du plan n’est dans le système détecté.")
     tous = np.vstack([p for _c, _k, ms in gardes for p, _f in ms])
     emprise = (tous[:, 0].min(), tous[:, 1].min(), tous[:, 0].max(), tous[:, 1].max())
     conv, methode = _convertisseur(systeme, emprise)
