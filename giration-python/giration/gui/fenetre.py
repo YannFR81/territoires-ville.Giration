@@ -515,7 +515,7 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         tb2.addWidget(bt)
 
     def _menus(self) -> None:
-        m = self.menuBar().addMenu("&Fichier")
+        m = self.menu_fichier = self.menuBar().addMenu("&Fichier")
         for texte, slot, rac in (("Nouveau projet", self.nouveau, QKeySequence.New),
                                  ("Ouvrir…", self.ouvrir_dialogue, QKeySequence.Open),
                                  ("Enregistrer", self.enregistrer, QKeySequence.Save),
@@ -529,8 +529,6 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         self.act_exporter_site.triggered.connect(self.exporter_site)
         self.act_retirer_site = m.addAction("Retirer l'anneau (relevé ou Girabase)")
         self.act_retirer_site.triggered.connect(self.retirer_site)
-        m.addSeparator()
-        self._menu_plan(m)
         m.addSeparator()
         for texte, slot in (("Exporter en KML…", self.exporter_kml), ("Exporter en GeoJSON…", self.exporter_geojson),
                             ("Exporter le calcul en JSON…", self.exporter_json),
@@ -599,6 +597,8 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         m.addAction("Centrer sur la giration").triggered.connect(self.centrer_giration)
         m.addAction("Recharger les routes (BD TOPO)").triggered.connect(lambda: self.charger_routes(forcer=True))
         m.addAction("Annuler les corrections de la chaussée").triggered.connect(self.oublier_corrections_chaussee)
+        self.menu_dxf = self.menuBar().addMenu("&DXF")          # plan du projet : import, calques, retrait
+        self._menu_plan(self.menu_dxf)
         m = self.menuBar().addMenu("&?")
         m.addAction("Mode d'emploi").triggered.connect(self.aide)
         m.addAction("À propos").triggered.connect(self.a_propos)
@@ -2535,7 +2535,7 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
             "premier point pour fermer ; la flèche du bouton choisit le type ; clic droit sur une bordure pour la "
             "changer ou la supprimer. Chaque conflit est surligné sur la carte avec sa valeur. Les bâtiments de la BD "
             "TOPO sont contrôlés aussi (réserve, précision de quelques mètres ; menu Couches).\n\n"
-            "9. Plan du projet : Fichier > Importer un plan DXF du projet (AutoCAD, COVADIS), en Lambert-93 ou dans la "
+            "9. Plan du projet : menu DXF > Importer un plan DXF du projet (AutoCAD, COVADIS), en Lambert-93 ou dans la "
             "zone CC du lieu. Le plan s’affiche sous l’épure, calé sur la carte ; choisissez les calques contrôlés "
             "comme bordures basses, bordures hautes ou murs, bordures franchissables ; les autres restent un fond "
             "(menu Couches pour le masquer). Pour un carrefour en projet, cochez « ne pas tenir compte de la chaussée "

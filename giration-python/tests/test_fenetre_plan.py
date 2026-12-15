@@ -72,6 +72,23 @@ def _importer(f, chemin, monkeypatch, retoucher=None):
     return f.importer_plan_dxf(str(chemin))
 
 
+def test_menu_dxf(fenetre, tmp_path, monkeypatch):
+    """Menu DXF dans la barre du haut, après Carte (demande de YannFR81) : import toujours actif, Calques et Retirer
+    grisés sans plan ; ces entrées ne sont plus dans Fichier."""
+    f = fenetre
+    menus = [a.text().replace("&", "") for a in f.menuBar().actions()]
+    assert menus.index("DXF") == menus.index("Carte") + 1
+    dxf = f.menu_dxf
+    textes = [a.text() for a in dxf.actions()]
+    assert textes == ["Importer un plan DXF du projet (AutoCAD, COVADIS)…", "Calques du plan DXF…", "Retirer le plan DXF"]
+    assert not any("plan DXF" in b.text() for b in f.menu_fichier.actions())   # (QAction.menu() : PySide le détruirait)
+    f._maj_actions_plan()
+    assert dxf.actions()[0].isEnabled() and not f.act_calques_plan.isEnabled() and not f.act_retirer_plan.isEnabled()
+    assert _importer(f, _plan(tmp_path / "carrefour_cc44.dxf"), monkeypatch)
+    f._redessiner()
+    assert f.act_calques_plan.isEnabled() and f.act_retirer_plan.isEnabled()
+
+
 def test_plan_dessine_sous_la_vue_apres_une_vue_lointaine(fenetre, tmp_path, monkeypatch):
     """Essai de YannFR81 (Garrevaques) : la vue était ailleurs avant l'import ; le repère d'affichage, calé sur
     l'ancienne vue, dessinait le plan à des kilomètres du carrefour. Il doit suivre le plan."""
