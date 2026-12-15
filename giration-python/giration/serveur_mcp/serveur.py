@@ -27,4 +27,8 @@ def serveur():
 
 
 def main() -> None:
+    import sys
+    if any(a in ("--version", "-V") for a in sys.argv[1:]):
+        print(f"{LOGICIEL.nom} {LOGICIEL.version} — serveur MCP")
+        return
     lancer(LOGICIEL, OUTILS)

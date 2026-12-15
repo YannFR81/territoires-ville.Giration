@@ -50,6 +50,12 @@ def test_calculer_trace():
     assert "Résultat" in r["rapport"]
     r = outils.calculer_trace(SEMI, [[20, 0], ["angle", -4, -90], [20, 0]])   # sous le rayon minimal (5,9 m)
     assert r["verdict"] == "IMPOSSIBLE"
+    # forme « angle » : le sens vient de la déviation (essai réel : ["angle", -15, 90] tournait à gauche)
+    droite = outils.calculer_trace(SEMI, [[20, 0], ["angle", 15, -90], [20, 0]])["mesures"]
+    assert droite["largeur_carrosserie_droite"] > droite["largeur_carrosserie_gauche"]
+    assert outils.calculer_trace(SEMI, [[20, 0], ["angle", -15, -90], [20, 0]])["mesures"] == droite
+    with pytest.raises(ErreurOutil, match="contradictoire"):
+        outils.calculer_trace(SEMI, [[20, 0], ["angle", -15, 90]])
     with pytest.raises(ErreurOutil, match="Morceau illisible"):
         outils.calculer_trace(SEMI, [[1, 2, 3]])
     with pytest.raises(ErreurOutil, match="Conduite inconnue"):

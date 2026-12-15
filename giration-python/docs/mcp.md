@@ -18,8 +18,9 @@ pyinstaller --noconfirm giration_mcp.spec                               # dist/g
 python outils/creer_mcpb.py dist/giration-mcp.exe dist/giration.mcpb    # extension Claude Desktop
 ```
 
-`giration.mcpb` s’installe d’un double-clic dans Claude Desktop. Pour un autre client, déclarer
-`giration-mcp.exe` comme commande, sans argument.
+`giration.mcpb` s’installe dans Claude Desktop par Paramètres → Extensions, en y glissant le fichier (le double-clic
+ne suffit pas sur tous les postes). Pour un autre client, déclarer `giration-mcp.exe` comme commande, sans argument.
+`giration-mcp.exe --version` affiche la version et sort.
 
 ## Déclarer le serveur
 

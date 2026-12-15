@@ -84,7 +84,9 @@ def calculer_trace(vehicule: str, morceaux: list[list[Union[float, str]]], x0: f
                    cap_deg: float = 0.0, conduite: str = "normal", systeme: Optional[str] = None) -> dict:
     """Épure d'un véhicule sur un tracé décrit morceau par morceau, sans fichier. ``morceaux`` : suite de
     [longueur_m, rayon_m] (rayon 0 = droite ; positif = virage à gauche, négatif = à droite) ou
-    ["angle", rayon_m, deviation_deg] (déviation positive à gauche). Départ en (x0, y0), cap en degrés depuis l'axe des
+    ["angle", rayon_m, deviation_deg] : dans cette forme, c'est la déviation qui donne le sens (positive à gauche,
+    négative à droite) et le rayon s'écrit positif ; un rayon négatif n'est accepté qu'avec une déviation négative
+    (ex. ["angle", 12, -90] = virage à droite de 90° sur R 12 m). Départ en (x0, y0), cap en degrés depuis l'axe des
     X (0 = vers l'Est, 90 = vers le Nord). ``systeme`` : « L93 », « CC44 »… si (x0, y0) sont géoréférencés (les
     dimensions du véhicule sont alors corrigées de l'altération de la projection), sinon repère local.
     Rend le verdict (POSSIBLE, POSSIBLE AVEC RÉSERVES, IMPOSSIBLE), les mesures, les alertes et le compte rendu."""
@@ -96,7 +98,15 @@ def calculer_trace(vehicule: str, morceaux: list[list[Union[float, str]]], x0: f
     ms = []
     for m in morceaux:
         if isinstance(m, (list, tuple)) and len(m) == 3 and str(m[0]).lower() == "angle":
-            ms.append(("angle", float(m[1]), float(m[2])))
+            R, dev = float(m[1]), float(m[2])
+            if R == 0 or dev == 0:
+                raise ErreurOutil(f"Rayon ou déviation nuls dans le morceau {m}.")
+            if R < 0 < dev:
+                raise ErreurOutil(f"Morceau {m} contradictoire : dans la forme [\"angle\", rayon, déviation], le sens "
+                                  "est donné par la déviation (positive à gauche, négative à droite) ; écrivez "
+                                  f"[\"angle\", {abs(R):g}, {-dev:g}] pour un virage à droite, ou [\"angle\", "
+                                  f"{abs(R):g}, {dev:g}] pour un virage à gauche.")
+            ms.append(("angle", abs(R), dev))
         elif isinstance(m, (list, tuple)) and len(m) == 2:
             L, R = float(m[0]), float(m[1])
             if L <= 0:
