@@ -303,6 +303,8 @@ class OutilsLot2:
                 continue
             coul, style = STYLE[k["type"]]
             aide = f"{libelle(k).capitalize()} — clic droit : changer le type ou supprimer"
+            if k.get("calque"):
+                aide = f"{libelle(k).capitalize()} (plan DXF, calque {k['calque']}) — clic droit : changer le type ou supprimer"
             if len(k["points"]) == 1:
                 x, y = k["points"][0]
                 p = rep.point(x, y)

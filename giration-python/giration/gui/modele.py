@@ -50,6 +50,7 @@ class Projet:
     marge_giratoire: float = 0.5                      # roue avant extérieure / bord extérieur de l'anneau (m)
     ignorer_chaussee: bool = False                    # ne pas tenir compte des routes BD TOPO (décalées de la photo)
     contraintes: list = field(default_factory=list)   # bordures, bordures franchissables, obstacles relevés sur la photo
+    plan_dxf: Optional[dict] = None                   # plan DXF du projet : chemin, systeme, masques, types (calques)
 
     @property
     def variante(self) -> Variante:
@@ -72,7 +73,8 @@ class Projet:
         return cls(vs, d.get("active", 0), d.get("systeme", "L93"), d.get("origine"), d.get("vue"), d.get("nom", ""),
                    bool(d.get("gauche", False)), dict(d.get("largeurs") or {}), dict(d.get("recalages") or {}),
                    d.get("site"), float(d.get("marge_giratoire", 0.5)), bool(d.get("ignorer_chaussee", False)),
-                   [c for c in (d.get("contraintes") or []) if isinstance(c, dict)])
+                   [c for c in (d.get("contraintes") or []) if isinstance(c, dict)],
+                   d.get("plan_dxf") if isinstance(d.get("plan_dxf"), dict) else None)
 
     def enregistrer(self, chemin: Union[str, Path]) -> None:
         Path(chemin).write_text(json.dumps(self.en_dict(), ensure_ascii=False, indent=1), encoding="utf-8")

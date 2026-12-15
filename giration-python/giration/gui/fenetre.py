@@ -40,6 +40,7 @@ from .saisie import (ECART_VISIBLE, ZONE_GIRATOIRE, Anneau, Controle, anneau_bdt
                      controler, corrections, elastique, etat_rayon, gsite, guides, pct_braquage, site_releve,
                      tour_giratoire, trajet)
 from .outils_lot2 import OutilsLot2
+from .outils_plan import OutilsPlanDXF
 from .widgets import Bandeau, ChoixVehicule, GrapheVitesse, Silhouette
 
 TITRE = "Giration"
@@ -112,10 +113,11 @@ class Repere:
 
 
 # ====================================================================== fenêtre
-class FenetreGiration(OutilsLot2, QMainWindow):
+class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
     def __init__(self, chemin: Optional[str] = None):
         super().__init__()
         self._init_lot2()
+        self._init_plan()
         self.reglages = QSettings()
         self.biblio = Bibliotheque()
         vid = self.reglages.value("vehicule", VEHICULE_DEFAUT)
@@ -443,6 +445,7 @@ class FenetreGiration(OutilsLot2, QMainWindow):
                               "Bâti de la BD TOPO : un contact de la caisse donne une réserve (précision de quelques "
                               "mètres ; dessinez l'obstacle avec l'outil Bordure pour un contrôle strict)", True,
                               lambda _: (self._controler_lot2(self.resultat), self._maj_resultats(), self._redessiner()))
+        self._couche_plan(couche)
         bt.setMenu(m)
         tb.addWidget(bt)
 
@@ -526,6 +529,8 @@ class FenetreGiration(OutilsLot2, QMainWindow):
         self.act_exporter_site.triggered.connect(self.exporter_site)
         self.act_retirer_site = m.addAction("Retirer l'anneau (relevé ou Girabase)")
         self.act_retirer_site.triggered.connect(self.retirer_site)
+        m.addSeparator()
+        self._menu_plan(m)
         m.addSeparator()
         for texte, slot in (("Exporter en KML…", self.exporter_kml), ("Exporter en GeoJSON…", self.exporter_geojson),
                             ("Exporter le calcul en JSON…", self.exporter_json),
@@ -1920,6 +1925,7 @@ class FenetreGiration(OutilsLot2, QMainWindow):
 
     # ================================================================== dessin
     def _redessiner(self) -> None:
+        self._dessiner_plan()
         self._dessiner_chaussee()
         self._dessiner_lot2()
         self._dessiner_inactifs()
@@ -2525,9 +2531,14 @@ class FenetreGiration(OutilsLot2, QMainWindow):
             "premier point pour fermer ; la flèche du bouton choisit le type ; clic droit sur une bordure pour la "
             "changer ou la supprimer. Chaque conflit est surligné sur la carte avec sa valeur. Les bâtiments de la BD "
             "TOPO sont contrôlés aussi (réserve, précision de quelques mètres ; menu Couches).\n\n"
-            "9. Comparer : les variantes côte à côte (emprises, braquage, vitesse, conflits). « Même trajet, autre "
+            "9. Plan du projet : Fichier > Importer un plan DXF du projet (AutoCAD, COVADIS), en Lambert-93 ou dans la "
+            "zone CC du lieu. Le plan s'affiche sous l'épure, calé sur la carte ; choisissez les calques contrôlés "
+            "comme bordures basses, bordures hautes ou murs, bordures franchissables ; les autres restent un fond "
+            "(menu Couches pour le masquer). Pour un carrefour en projet, cochez « ne pas tenir compte de la chaussée "
+            "BD TOPO » : la photo ne montre pas encore l'aménagement, c'est le plan qui fait foi.\n\n"
+            "10. Comparer : les variantes côte à côte (emprises, braquage, vitesse, conflits). « Même trajet, autre "
             "véhicule » copie la variante et change le véhicule.\n\n"
-            "10. Exporter : DXF en Lambert-93 ou dans la zone CC du lieu (CC44 dans le Tarn), avec les bordures et "
+            "11. Exporter : DXF en Lambert-93 ou dans la zone CC du lieu (CC44 dans le Tarn), avec les bordures et "
             "obstacles ; note de giration en PDF (plan, résultats, comparaison, hypothèses, sources).\n\n"
             "Ctrl+Z annule à tout moment ; l'historique permet de revenir à n'importe quelle étape ; une variante "
             "garde un essai pour le comparer à un autre. Fichier > Ouvrir un site Girabase donne l'îlot et la bande "
