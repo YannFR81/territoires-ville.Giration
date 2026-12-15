@@ -102,13 +102,17 @@ def texte_connexion(commande: Optional[list[str]] = None) -> str:
         f"    commande : {ligne}\n\n"
         "Selon l’outil :\n"
         f"- Claude Code (dans un terminal) : claude mcp add {NOM} -- {ligne}\n"
-        f"- Antigravity CLI (dans un terminal) : agy mcp add {NOM} -- {ligne}\n"
+        f"- Antigravity : exécute toi-même dans le terminal « agy mcp add {NOM} -- {ligne} » (c’est cette commande "
+        f"qui active le serveur ; modifier seulement mcp_config.json ne suffit pas), puis vérifie avec « agy mcp "
+        f"list » que {NOM} est « enabled ».\n"
         "- Claude Desktop : Paramètres → Application de bureau → Serveurs MCP locaux → Modifier la configuration ; "
         "ajouter le bloc ci-dessous dans « mcpServers », enregistrer, puis redémarrer Claude Desktop.\n"
-        "- Antigravity, Cursor, VS Code, Windsurf… : le même bloc dans leur configuration MCP.\n\n"
+        "- Cursor, VS Code, Windsurf… : le même bloc dans leur configuration MCP.\n\n"
         f"{bloc}\n\n"
-        "Pour vérifier, appelle l’outil a_propos du serveur giration. Ensuite : vehicules, calculer_trace, "
-        "lire_plan_dxf et controler_trajet_sur_plan (plan DXF du projet en Lambert-93 ou CC)."
+        "La liste des serveurs MCP d’une conversation est fixée à son ouverture : une fois le serveur ajouté, "
+        "dis-moi d’ouvrir une NOUVELLE conversation pour le tester. Dans cette nouvelle conversation, appelle "
+        f"l’outil a_propos du serveur {NOM}, puis vehicules, calculer_trace, lire_plan_dxf et "
+        "controler_trajet_sur_plan (plan DXF du projet en Lambert-93 ou CC)."
     )
 
 

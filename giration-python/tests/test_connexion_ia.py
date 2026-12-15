@@ -28,6 +28,8 @@ def test_texte_connexion():
     assert 'claude mcp add giration -- "C:\\Program Files\\Giration\\giration-mcp.exe"' in t   # chemin avec espace
     bloc = json.loads(re.search(r"\{.*\}", t, re.S).group(0))
     assert bloc == {"mcpServers": {"giration": {"command": r"C:\Program Files\Giration\giration-mcp.exe", "args": []}}}
+    assert 'agy mcp add giration -- "C:\\Program Files\\Giration\\giration-mcp.exe"' in t   # Antigravity
+    assert "agy mcp list" in t and "NOUVELLE conversation" in t
     assert "Serveurs MCP locaux" in t and "a_propos" in t and "'" not in t.replace("\\'", "")
 
 
