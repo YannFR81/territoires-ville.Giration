@@ -122,10 +122,10 @@ def dossier_propose() -> str:
 def dialogue(parent) -> None:
     """Fenêtre « Connecter une IA (MCP) » : dossier du connecteur (Choisir…, Mettre à jour), le texte, un bouton
     Copier pour mon IA, un bouton Fermer."""
-    from PySide6.QtCore import QSettings, Qt
+    from PySide6.QtCore import QSettings
     from PySide6.QtGui import QFont, QGuiApplication
-    from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
-                                   QPlainTextEdit, QPushButton, QVBoxLayout)
+    from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+                                   QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout)
     reglages = getattr(parent, "reglages", None)
     if reglages is None:
         reglages = QSettings()
@@ -146,15 +146,15 @@ def dialogue(parent) -> None:
     lay.addWidget(intro)
 
     ligne = QHBoxLayout()
-    lib = QLabel()
-    lib.setWordWrap(True)
-    lib.setTextInteractionFlags(Qt.TextSelectableByMouse)
+    ligne.addWidget(QLabel("Dossier du connecteur :"))
+    champ = QLineEdit()
+    champ.setToolTip("Collez ou tapez le dossier, puis Entrée ; ou « Choisir… »")
     choisir = QPushButton("Choisir…")
     choisir.setToolTip("Copier giration-mcp.exe dans un dossier fixe : le chemin donné à votre IA reste valable "
                        "d’une version de Giration à l’autre")
     maj = QPushButton("Mettre à jour le connecteur")
     maj.setToolTip("Recopier dans ce dossier le giration-mcp.exe de cette version de Giration")
-    ligne.addWidget(lib, 1)
+    ligne.addWidget(champ, 1)
     ligne.addWidget(choisir)
     ligne.addWidget(maj)
     lay.addLayout(ligne)
@@ -180,13 +180,13 @@ def dialogue(parent) -> None:
         zone.setPlainText(texte_connexion(cmd))
         copier.setText("Copier pour mon IA")
         if not gele:
-            lib.setText("Dossier du connecteur : lancé depuis les sources (python -m giration.serveur_mcp).")
+            champ.setText("lancé depuis les sources (python -m giration.serveur_mcp)")
+            champ.setEnabled(False)
             choisir.setEnabled(False)
             maj.setEnabled(False)
             note.setText("")
             return
-        lib.setText(f"Dossier du connecteur : <b>{Path(cmd[0]).parent}</b>"
-                    + ("" if d else " (dossier de Giration)"))
+        champ.setText(str(Path(cmd[0]).parent))
         choisir.setEnabled(source.is_file())
         maj.setEnabled(bool(d) and source.is_file())
         maj.setText("Mettre à jour le connecteur" if d and Path(cmd[0]).is_file() else "Installer le connecteur")
@@ -220,9 +220,25 @@ def dialogue(parent) -> None:
     def _choisir():
         depart = etat["dossier"] or dossier_propose()
         d = QFileDialog.getExistingDirectory(dlg, "Dossier du connecteur MCP de Giration", depart)
-        if not d:
-            return
+        if d:
+            appliquer(d)
+
+    def _saisi():
+        d = champ.text().strip().strip('"')
+        if d and Path(d).is_absolute():
+            appliquer(d)
+        else:
+            if d:
+                QMessageBox.warning(dlg, "Connecter une IA (MCP)", f"Donnez un chemin complet, par exemple "
+                                    f"{dossier_propose()}.")
+            actualiser()
+
+    def appliquer(d: str):
         d = str(Path(d))
+        courant = etat["dossier"] or str(source.parent)
+        if Path(d) == Path(courant):
+            actualiser()
+            return
         cible = Path(d) / EXE
         if cible.is_file() and Path(d).resolve() != source.parent.resolve() and not a_jour(source, Path(d)):
             r = QMessageBox.question(dlg, "Connecter une IA (MCP)",
@@ -253,10 +269,11 @@ def dialogue(parent) -> None:
         copier.setText("Copié ✓")
 
     choisir.clicked.connect(_choisir)
+    champ.returnPressed.connect(_saisi)
     maj.clicked.connect(_maj)
     copier.clicked.connect(_copier)
     bb.rejected.connect(dlg.reject)
     actualiser()
-    dlg.copier, dlg.zone, dlg.choisir, dlg.maj, dlg.note = copier, zone, choisir, maj, note   # pour les tests
+    dlg.copier, dlg.zone, dlg.choisir, dlg.maj, dlg.note, dlg.champ = copier, zone, choisir, maj, note, champ
     parent._dialogue_ia = dlg
     dlg.exec()

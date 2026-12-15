@@ -159,3 +159,33 @@ def test_dossier_par_defaut_et_premiere_copie(qt, tmp_path, monkeypatch):
     monkeypatch.setattr(QDialog, "exec", lambda dlg: dlg.copier.click() or 0)
     connexion_ia.dialogue(parent)
     assert (autre / EXE).read_bytes() == b"exe v2" and parent.reglages[connexion_ia.CLE_DOSSIER] == str(autre)
+
+
+def test_dossier_saisi_dans_la_case(qt, tmp_path, monkeypatch):
+    """Le dossier se colle dans la case puis Entrée (le sélecteur de Windows entre dans un dossier tapé au lieu de
+    le choisir) ; le dossier de Giration lui-même donne le connecteur livré, sans copie."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QDialog, QWidget
+    livre = _livre(tmp_path)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(livre / "Giration.exe"))
+    monkeypatch.setattr(connexion_ia, "dossier_propose", lambda: str(tmp_path / "Outils" / "Giration"))
+    parent = QWidget()
+    parent.reglages = _Reglages()
+    saisi = tmp_path / "Mes outils"
+
+    def exec1(dlg):
+        dlg.champ.setText(str(saisi) + "\\")
+        QTest.keyClick(dlg.champ, Qt.Key_Return)
+        assert dlg.champ.text() == str(saisi)
+        dlg.champ.setText(str(livre))                                   # dossier de Giration
+        QTest.keyClick(dlg.champ, Qt.Key_Return)
+        dlg.copier.click()
+        return 0
+    monkeypatch.setattr(QDialog, "exec", exec1)
+    connexion_ia.dialogue(parent)
+    assert (saisi / EXE).read_bytes() == b"exe v2"
+    assert parent.reglages[connexion_ia.CLE_DOSSIER] == ""
+    assert "commande : " + subprocess.list2cmdline([str(livre / EXE)]) in QGuiApplication.clipboard().text()
