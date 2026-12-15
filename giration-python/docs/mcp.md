@@ -24,6 +24,15 @@ ne suffit pas sur tous les postes). Pour un autre client, déclarer `giration-mc
 
 ## Déclarer le serveur
 
+**Le plus simple, avec l’exécutable Windows :** dans Giration, menu **? → Connecter une IA (MCP)…**, bouton
+**Copier pour mon IA**, puis coller le texte dans l’IA de son choix (Claude, Antigravity, Cursor…) : elle ajoute
+elle-même le serveur, ou explique quoi faire. Au premier clic, Giration copie `giration-mcp.exe` dans le **dossier du
+connecteur**, `C:\Outils\Giration` par défaut (**Choisir…** pour un autre dossier, retenu ensuite) : le chemin donné à
+l’IA ne change plus d’une version à l’autre. Après une mise à jour de Giration, **Mettre à jour le connecteur** y
+recopie le nouvel exe (quitter d’abord l’IA qui l’utilise).
+
+Depuis les sources :
+
 **Claude Code** (une fois, dans un terminal) :
 
 ```
