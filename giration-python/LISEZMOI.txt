@@ -27,6 +27,25 @@ APPLICATION DE BUREAU : Giration.exe (double-clic)
    en PDF ; KML, GeoJSON.
 Une connexion Internet est nécessaire pour la carte et les routes de l'IGN.
 
+CONNECTER UNE IA (MCP) : Claude, Antigravity, Cursor… calculent et contrôlent les épures avec Giration
+1. Dans Giration : menu ? > Connecter une IA (MCP)…
+2. Dossier du connecteur : C:\Outils\Giration est proposé (« Choisir… » pour un autre, ou taper le chemin puis
+   Entrée). Giration y copie giration-mcp.exe ; le chemin donné à l'IA reste valable d'une version à l'autre.
+   Après une mise à jour de Giration : « Mettre à jour le connecteur » (quitter d'abord l'IA qui l'utilise).
+3. « Copier pour mon IA », puis coller le texte dans l'IA : il lui dit comment ajouter le serveur « giration ».
+   Claude Desktop : on peut aussi double-cliquer giration.mcpb (extension prête à installer).
+4. Ouvrir une NOUVELLE conversation (la liste des outils est fixée à l'ouverture), puis demander par exemple :
+   « contrôle le passage du bus sur le plan D45-EtudeDuCarrefour_CC44.dxf ».
+Ce que l'IA peut faire :
+   - sans rien afficher : liste des véhicules, calcul d'un tracé, lecture d'un plan DXF et de ses calques,
+     contrôle d'un trajet dessiné dans le plan (calque GIR_AXE) ; verdict POSSIBLE, POSSIBLE AVEC RÉSERVES ou
+     IMPOSSIBLE ;
+   - dans la fenêtre ouverte (outils fenetre_*) : importer un plan DXF, choisir ses calques, choisir le
+     véhicule, tracer, créer ou choisir une variante, centrer la vue, enregistrer une capture.
+   Chaque action de l'IA est une étape « IA : … » de l'historique : Ctrl+Z l'annule.
+   Pour l'interdire : décocher ? > Autoriser le pilotage par une IA.
+   La liaison entre le connecteur et la fenêtre reste sur ce PC (127.0.0.1).
+
 LIGNE DE COMMANDE : giration.exe (à partir d'un DXF, comme la version 0.1)
 
 UTILISATION
