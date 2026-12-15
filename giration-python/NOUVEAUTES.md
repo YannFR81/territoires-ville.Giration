@@ -10,7 +10,7 @@ trajet contre ses bordures, validation du moteur. Structure commune à tous les 
 Lot 3 : **le plan du projet sous l’épure**. Giration 3.3 (CERTU) importait le plan DXF en fond ; le portage ne
 travaillait que sur la photo aérienne, inutilisable pour un carrefour qui n’existe pas encore.
 
-- **Fichier > Importer un plan DXF du projet (AutoCAD, COVADIS)** : lignes, polylignes avec leurs arcs, arcs,
+- **DXF > Importer un plan DXF du projet (AutoCAD, COVADIS)** : lignes, polylignes avec leurs arcs, arcs,
   cercles, ellipses, splines, y compris dans les blocs ; textes, cotes, hachures et images ignorés. Courbes
   discrétisées avec une flèche d’au plus 1 cm.
 - **Calage** : plan en Lambert-93 ou dans une zone CC (CC44 dans le Tarn), détectée d’après les coordonnées ou
@@ -28,8 +28,9 @@ travaillait que sur la photo aérienne, inutilisable pour un carrefour qui n’e
 - **Carrefour en projet** : l’import propose de ne pas tenir compte de la chaussée BD TOPO (pas de calage sur ses
   voies ni d’alerte « roues hors chaussée »).
 - Le projet .giration garde le chemin du plan, son système et le choix des calques ; les bordures du plan y sont
-  enregistrées : si le DXF a été déplacé, le contrôle reste juste, seul le fond manque (message). Fichier >
-  **Calques du plan DXF** pour changer le choix ; **Retirer le plan DXF** ; menu **Couches** pour le masquer. Un
+  enregistrées : si le DXF a été déplacé, le contrôle reste juste, seul le fond manque (message). Menu **DXF**
+  (barre du haut, après Carte) : **Calques du plan DXF** pour changer le choix ; **Retirer le plan DXF** (grisés sans
+  plan) ; menu **Couches** pour le masquer. Un
   nouvel import remplace les bordures du plan précédent sans toucher à celles relevées sur la photo.
 
 ## 1.3.0 — 11 novembre 2026

@@ -1,6 +1,6 @@
 """Plan DXF du projet dans la fenêtre (``class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow)``).
 
-Fichier > Importer un plan DXF du projet : le plan (AutoCAD, COVADIS, en Lambert-93 ou CC) s'affiche sous l'épure,
+DXF > Importer un plan DXF du projet : le plan (AutoCAD, COVADIS, en Lambert-93 ou CC) s'affiche sous l'épure,
 calé sur la carte ; les calques choisis deviennent des bordures basses, bordures hautes ou murs, bordures
 franchissables, contrôlées comme celles relevées sur la photo. Pour un carrefour en projet, la photo ne montre pas
 encore les bordures : c'est le plan qui fait foi.
@@ -115,7 +115,9 @@ class OutilsPlanDXF:
         self._plan_echec: Optional[tuple] = None          # (chemin, système) du plan illisible (message donné une fois)
 
     def _menu_plan(self, m) -> None:
-        """Entrées du menu Fichier."""
+        """Entrées du menu DXF (barre du haut, après Carte) : l'import est toujours actif ; Calques et Retirer sont
+        grisés tant qu'aucun plan n'est chargé (``_maj_actions_plan``)."""
+        m.setToolTipsVisible(True)
         a = m.addAction("Importer un plan DXF du projet (AutoCAD, COVADIS)…")
         a.setToolTip("Plan en Lambert-93 ou CC : affiché sous l’épure ; les calques de bordures sont contrôlés")
         a.triggered.connect(lambda _=False: self.importer_plan_dxf())
@@ -126,7 +128,7 @@ class OutilsPlanDXF:
 
     def _couche_plan(self, couche) -> None:
         """Case du menu Couches."""
-        self.ck_plan = couche("Plan DXF du projet", "Fond vectoriel du plan importé (Fichier > Importer un plan DXF)",
+        self.ck_plan = couche("Plan DXF du projet", "Fond vectoriel du plan importé (DXF > Importer un plan DXF du projet)",
                               True, lambda _: self._dessiner_plan(forcer=True))
 
     def _maj_actions_plan(self) -> None:
@@ -246,7 +248,7 @@ class OutilsPlanDXF:
             self._plan_echec = (pd.get("chemin"), pd.get("systeme"))
             nb = sum(1 for c in self.projet.contraintes if c.get("source") == SOURCE)
             self.bandeau.afficher(f"<b>Plan DXF introuvable ou illisible</b> ({html.escape(str(pd.get('chemin')))}) : {html.escape(str(exc))}<br>Les {nb} "
-                                  "bordure(s) issues du plan restent contrôlées ; réimportez le plan (Fichier > Importer "
+                                  "bordure(s) issues du plan restent contrôlées ; réimportez le plan (DXF > Importer "
                                   "un plan DXF du projet) pour retrouver le fond.", duree_ms=20000)
 
     def _dessiner_plan(self, forcer: bool = False) -> None:
