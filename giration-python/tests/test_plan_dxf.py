@@ -115,6 +115,10 @@ def test_unites_et_plan_non_georeference(tmp_path):
     ("COTE_DROIT", None), ("COTATION", None), ("BORDURE_COTES", None),
     ("BORDURE_BAISSEE", "franchissable"), ("PASSAGE_PMR", "franchissable"), ("RAMPE_PMR", "franchissable"),
     ("BORD_CC1", "franchissable"), ("CANIVEAU", "franchissable"), ("BORD_A1", "franchissable"),
+    # bordure-caniveau : la bordure l'emporte (décision YannFR81), sauf bordure franchissable
+    ("BORDURE_CANIVEAU", "bordure"), ("BORDURES-CANIVEAUX", "bordure"), ("BORD_T2_CC2", "bordure"),
+    ("BORD_CS1_CC1", "bordure"), ("BORD_A2_CC2", "franchissable"), ("BORDURE_CANIVEAU_FRANCHISSABLE", "franchissable"),
+    ("CANIVEAU_CC1", "franchissable"),
 ])
 def test_proposer_type(nom, attendu):
     assert proposer_type(nom) == attendu

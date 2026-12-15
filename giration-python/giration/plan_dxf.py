@@ -52,7 +52,11 @@ MOTIFS = (
                  r"\bARBRES?\b|\bMOBILIER\b|\bSEPARATEURS?\b"),
     ("bordure", r"BORDURE|\bBORD\w*\b.*\b(T|I|P|CS)\d\b|ILOT|TROTTOIR|TERRE PLEIN|\bTPC\b"),
 )
-DISTANCE_MAX = 5000.0                # m : un objet plus loin du centre du plan est écarté (légende à côté du plan…)
+# Bordure-caniveau (T2 + CC2, CS1 + CC1…) : la bordure l'emporte sur le caniveau, sauf bordure franchissable.
+CANIVEAU = r"CANIVEAU|\bCC\d\b"
+BORDURE_NON_FRANCHISSABLE = r"BORDURE|\bBORD\w*\b.*\b(T|I|P|CS)\d\b"
+FRANCHISSABLE_EXPLICITE = r"FRANCH|BATEAU|ABAISS|\bBAISS\w*\b|\bA[12]\b"
+DISTANCE_MAX = 5000.0               # m : un objet plus loin du centre du plan est écarté (légende à côté du plan…)
 
 
 class PlanNonGeoreference(ValueError):
@@ -268,6 +272,8 @@ def proposer_type(nom: str) -> Optional[str]:
     t = re.sub(r"[_\-.]", " ", _sans_accents(nom))
     if re.search(EXCLUS, t):
         return None
+    if re.search(CANIVEAU, t) and re.search(BORDURE_NON_FRANCHISSABLE, t) and not re.search(FRANCHISSABLE_EXPLICITE, t):
+        return "bordure"
     for code, motif in MOTIFS:
         if re.search(motif, t):
             return code

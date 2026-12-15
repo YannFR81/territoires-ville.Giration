@@ -15,7 +15,7 @@ travaillait que sur la photo aérienne, inutilisable pour un carrefour qui n’e
 - **Calques** : on choisit lesquels s’affichent et lesquels sont contrôlés comme **bordure basse**, **bordure haute
   ou mur** ou **bordure franchissable** ; Giration le propose d’après le nom (BORDURE, BORD_T2, ILOT, TROTTOIR, TPC ;
   MUR, MURET, BATI, POTEAU, BORNE, GLISSIERE, GBA, BARRIERE, ARBRE, MOBILIER, SEPARATEUR ; FRANCHISSABLE, BATEAU,
-  BAISSEE, PMR, RAMPE, CANIVEAU, BORD_A2, BORD_CC1 — y compris les calques GIR_ des
+  BAISSEE, PMR, RAMPE, CANIVEAU, BORD_A2, BORD_CC1, mais BORDURE_CANIVEAU et BORD_T2_CC2 en bordure basse — y compris les calques GIR_ des
   DXF exportés par Giration) ; les calques de marquage, hachures, textes, cotes ou à démolir restent un fond. Les
   segments bout à bout sont recollés ; un contour refermé devient un îlot ; derrière un petit morceau de bordure, la
   zone interdite ne va pas plus loin que sa longueur. Le contrôle est celui des bordures relevées sur la
