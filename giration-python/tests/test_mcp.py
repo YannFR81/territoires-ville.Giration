@@ -145,7 +145,11 @@ def test_serveur_mcp():
     async def scenario():
         noms = {t.name for t in await s.list_tools()}
         assert noms == {"a_propos", "vehicules", "fiche_vehicule", "calculer_trace", "calculer_dxf", "lire_plan_dxf",
-                        "controler_trajet_sur_plan", "valider_moteur"}
+                        "controler_trajet_sur_plan", "valider_moteur",
+                        "fenetre_etat", "fenetre_importer_plan_dxf", "fenetre_calques_plan_dxf",
+                        "fenetre_retirer_plan_dxf", "fenetre_vehicule", "fenetre_tracer", "fenetre_nouvelle_variante",
+                        "fenetre_choisir_variante", "fenetre_annuler", "fenetre_retablir", "fenetre_centrer",
+                        "fenetre_capture"}
         r = await s.call_tool("a_propos", {})
         texte = str(r)
         assert "Giration" in texte and VERSION_SOCLE in texte and "YannFR81" in texte

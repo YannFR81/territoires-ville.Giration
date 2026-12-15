@@ -255,3 +255,7 @@ def valider_moteur() -> dict:
 
 OUTILS = [vehicules, fiche_vehicule, calculer_trace, calculer_dxf, lire_plan_dxf, controler_trajet_sur_plan,
           valider_moteur]
+
+from .fenetre import OUTILS_FENETRE  # noqa: E402 — pilotage direct de la fenêtre ouverte (pont local)
+
+OUTILS += OUTILS_FENETRE

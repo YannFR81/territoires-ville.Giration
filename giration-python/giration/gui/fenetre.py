@@ -215,6 +215,7 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         if chemin:
             self.ouvrir(chemin)
         self._tout_rafraichir()
+        self._pilotage_ia(self.act_pilotage_ia.isChecked())
 
     # ================================================================== construction de l'interface
     def _defilant(self, w: QWidget, largeur: int) -> QScrollArea:
@@ -602,6 +603,12 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         m = self.menuBar().addMenu("&?")
         m.addAction("Mode d'emploi").triggered.connect(self.aide)
         m.addAction("Connecter une IA (MCP)…").triggered.connect(self.connecter_ia)
+        self.act_pilotage_ia = m.addAction("Autoriser le pilotage par une IA")
+        self.act_pilotage_ia.setCheckable(True)
+        self.act_pilotage_ia.setChecked(self._option("mcp/pilotage", True))
+        self.act_pilotage_ia.setToolTip("Une IA connectée (serveur MCP giration) agit dans cette fenêtre : plan DXF, "
+                                        "véhicule, tracé ; chaque action s’annule (Ctrl+Z)")
+        self.act_pilotage_ia.toggled.connect(self._pilotage_ia)
         m.addAction("À propos").triggered.connect(self.a_propos)
 
     # ================================================================== état et historique
@@ -635,8 +642,10 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         return veh.rayon_P_min() * self.echelle()
 
     def _changer(self, libelle: str, calcul: bool = True) -> None:
-        """Enregistre l'état courant dans l'historique (annulable) puis rafraîchit."""
+        """Enregistre l'état courant dans l'historique (annulable) puis rafraîchit. Action d'une IA : « IA : … »."""
         self.variante.normaliser()
+        if getattr(self, "_par_ia", False):
+            libelle = "IA : " + libelle
         self.historique.ajouter(libelle, self.projet)
         self.modifie = True
         self._tout_rafraichir(calcul)
@@ -2549,6 +2558,20 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
             "garde un essai pour le comparer à un autre. Fichier > Ouvrir un site Girabase donne l'îlot et la bande "
             "franchissable exacts d'un giratoire."))
 
+    def _pilotage_ia(self, actif: bool) -> None:
+        """? > Autoriser le pilotage par une IA : la fenêtre écoute (en local) le serveur MCP de Giration."""
+        from .pont_ia import PontIA
+        self.reglages.setValue("mcp/pilotage", bool(actif))
+        if not hasattr(self, "pont_ia"):
+            self.pont_ia = PontIA(self)
+        if actif and not self.pont_ia.actif:
+            try:
+                self.pont_ia.demarrer()
+            except OSError as exc:
+                self.statusBar().showMessage(f"Pilotage par une IA indisponible : {exc}", 10000)
+        elif not actif:
+            self.pont_ia.arreter()
+
     def connecter_ia(self) -> None:
         """? > Connecter une IA (MCP) : texte de connexion du serveur MCP à copier dans l'IA de son choix."""
         from .connexion_ia import dialogue
@@ -2582,5 +2605,7 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         self.reglages.setValue("geometrie", self.saveGeometry())
         lat, lon = self.carte.centre_geo()
         self.reglages.setValue("vue", [lat, lon, self.carte.niveau])
+        if hasattr(self, "pont_ia"):
+            self.pont_ia.arreter()
         self.pool.waitForDone(3000)
         super().closeEvent(ev)

@@ -9,6 +9,9 @@ trajet contre ses bordures, validation du moteur. Structure commune à tous les 
 Menu **? → Connecter une IA (MCP)…** : bouton **Copier pour mon IA** (texte à coller dans l’IA de son choix) ;
 le connecteur `giration-mcp.exe` est copié dans un dossier fixe, `C:\Outils\Giration` par défaut ou celui choisi
 (retenu), pour que le chemin donné à l’IA reste valable d’une version à l’autre.
+**Pilotage direct par une IA** (comme IngeTrazo) : l’IA connectée agit dans la fenêtre ouverte — import du plan
+DXF, calques, véhicule, tracé, variantes, capture — et chaque action s’annule (historique « IA : … », Ctrl+Z).
+Outils MCP `fenetre_*` ; menu **? → Autoriser le pilotage par une IA** (coché par défaut). Voir docs/mcp.md.
 
 Lot 3 : **le plan du projet sous l’épure**. Giration 3.3 (CERTU) importait le plan DXF en fond ; le portage ne
 travaillait que sur la photo aérienne, inutilisable pour un carrefour qui n’existe pas encore.

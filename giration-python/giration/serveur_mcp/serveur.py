@@ -16,7 +16,10 @@ LOGICIEL = Logiciel(
         "dans une zone CC (CC44 dans le Tarn). Pour un carrefour en projet : lire_plan_dxf pour voir les calques et "
         "les contrôles proposés, puis controler_trajet_sur_plan avec le trajet dessiné dans le plan (calque GIR_AXE). "
         "Les chemins de fichiers sont absolus ; aucun fichier n’est remplacé sans ecraser=True. Verdicts : POSSIBLE, "
-        "POSSIBLE AVEC RÉSERVES, IMPOSSIBLE."),
+        "POSSIBLE AVEC RÉSERVES, IMPOSSIBLE. Pour agir DANS la fenêtre de Giration ouverte sur ce PC (ce que "
+        "l’utilisateur voit) : outils fenetre_* (fenetre_etat d’abord, puis fenetre_importer_plan_dxf, "
+        "fenetre_calques_plan_dxf, fenetre_vehicule, fenetre_tracer, fenetre_capture) ; chaque action s’annule "
+        "(Ctrl+Z). Les autres outils calculent sans rien afficher."),
     depot="https://github.com/YannFR81/territoires-ville.Giration",
     complements={"devise": DEVISE},
 )

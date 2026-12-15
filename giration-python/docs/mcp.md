@@ -71,6 +71,29 @@ lance alors de n’importe quel dossier (tous les clients ne prennent pas en cha
 Les chemins sont absolus. Aucun fichier existant n’est remplacé sans `ecraser=True`. Les erreurs sont rendues en
 français, sans trace Python.
 
+## Pilotage direct de la fenêtre ouverte
+
+Comme IngeTrazo, l’IA peut agir **dans la fenêtre de Giration ouverte** sur le même ordinateur : ce qu’elle fait
+s’affiche tout de suite, et chaque action est une étape de l’historique « IA : … », annulable par Ctrl+Z.
+
+| Outil | Rôle |
+|---|---|
+| `fenetre_etat` | Projet, plan DXF et calques, variantes, véhicule, tracé, verdict affiché, conflits, mesures |
+| `fenetre_importer_plan_dxf` | Importe le plan DXF du projet (contrôles proposés ou imposés, calques masqués) |
+| `fenetre_calques_plan_dxf` | Masque / affiche des calques, change ce qui est contrôlé |
+| `fenetre_retirer_plan_dxf` | Retire le plan |
+| `fenetre_vehicule` | Véhicule de la variante active |
+| `fenetre_tracer` | Trajet (départ, sommets, arrivée ; rayons imposés) en Lambert-93 ou CC, puis verdict |
+| `fenetre_nouvelle_variante`, `fenetre_choisir_variante` | Comparer plusieurs véhicules ou trajets |
+| `fenetre_annuler`, `fenetre_retablir`, `fenetre_centrer` | Comme Ctrl+Z, Ctrl+Y, centrer la vue |
+| `fenetre_capture` | Image PNG de la fenêtre |
+
+Fonctionnement : Giration ouvert écoute sur la boucle locale (127.0.0.1, port libre) et s’annonce par un fichier
+(port et jeton secret) dans `%LOCALAPPDATA%\Giration\pont` ; le serveur MCP le lit et envoie ses requêtes avec le
+jeton. Rien n’est accessible depuis le réseau ; une page web ne connaît pas le jeton. Le pilotage se coupe par le
+menu **? → Autoriser le pilotage par une IA**. Aucun outil n’ouvre de fenêtre de dialogue ; si l’utilisateur en a
+une ouverte, la requête est refusée avec un message clair.
+
 ## Structure commune aux serveurs MCP des logiciels du CEREMA
 
 Tous les portages de YannFR81 (Giration, StructUrb, Girabase…) ont la même structure, pour qu’un serveur se
