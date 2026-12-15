@@ -11,6 +11,16 @@ pip install -e ".[mcp]"          # dans giration-python/ ; SDK mcp 2.x
 python -m giration.serveur_mcp   # serveur en stdio (ou la commande giration-mcp)
 ```
 
+### Exécutable Windows (sans Python)
+
+```
+pyinstaller --noconfirm giration_mcp.spec                               # dist/giration-mcp.exe (console, stdio)
+python outils/creer_mcpb.py dist/giration-mcp.exe dist/giration.mcpb    # extension Claude Desktop
+```
+
+`giration.mcpb` s’installe d’un double-clic dans Claude Desktop. Pour un autre client, déclarer
+`giration-mcp.exe` comme commande, sans argument.
+
 ## Déclarer le serveur
 
 **Claude Code** (une fois, dans un terminal) :
