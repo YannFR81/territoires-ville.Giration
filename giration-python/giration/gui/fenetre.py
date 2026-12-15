@@ -740,6 +740,10 @@ class FenetreGiration(OutilsPlanDXF, OutilsLot2, QMainWindow):
         pts = [p for v in self.projet.variantes for p in v.points]
         if pts:
             x, y = pts[0]
+        elif x is None and getattr(self, "plan", None) is not None:
+            # pas encore de trajet : le repère suit le plan DXF du projet (l'application affine n'est juste qu'à
+            # environ 1 km de son point de référence ; celui de la vue d'avant l'import peut être à des kilomètres)
+            x, y = self.plan.centre
         elif x is None:
             if self.repere is not None and self.repere.geo is self.geo:
                 return self.repere
